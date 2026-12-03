@@ -1,5 +1,5 @@
-const CACHE = "shopvira-v2";
-const FILES = ["./", "./index.html", "./manifest.json"];
+const CACHE = "shopvira-v3";
+const FILES = ["./", "./index.html", "./manifest.json", "./admin-extra.js", "./customer-store.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
