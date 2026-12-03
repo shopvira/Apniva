@@ -1,0 +1,57 @@
+(function(){
+ let shipping={deliveryFee:0,freeAbove:0,deliveryEstimate:""};
+ let activeBanners=[];
+ let appliedCoupon=null;
+ let couponMessage="";
+ const escText=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const amount=v=>Number(v||0);
+ function subtotal(){return Object.entries(cart).reduce((sum,[id,qty])=>{const p=products.find(x=>String(x.id)===String(id));return sum+(p?amount(p.price)*qty:0);},0);}
+ function delivery(sub){return shipping.freeAbove>0&&sub>=shipping.freeAbove?0:amount(shipping.deliveryFee);}
+ function discount(sub){if(!appliedCoupon)return 0;const c=appliedCoupon;if(sub<amount(c.minOrder))return 0;return Math.min(sub,c.type==="percent"?sub*Math.min(100,amount(c.value))/100:amount(c.value),sub);}
+ function bannerHtml(){const el=document.getElementById("customerBanners");if(!el)return;el.innerHTML=activeBanners.length?activeBanners.map(b=>'<a class="sv-banner" href="'+escText(b.link||"#")+'" '+(!b.link?'onclick="return false"':'')+'>'+(b.imageUrl?'<img src="'+escText(b.imageUrl)+'" alt="'+escText(b.title||"ShopVira offer")+'">':'')+'<span><b>'+escText(b.title||"ShopVira")+'</b><small>'+escText(b.subtitle||"खास ऑफर देखें")+'</small></span></a>').join(""):"";}
+ const oldCats=window.renderCats;
+ window.renderCats=function(){if(typeof cats!=="undefined"){const names=[...new Set(cats)];document.getElementById("categories").innerHTML=names.map(c=>'<button class="chip '+(c===activeCat?'active':'')+'" onclick="activeCat='+JSON.stringify(c)+';renderCats();renderProducts()">'+escText(c)+'</button>').join("");}else if(oldCats)oldCats();};
+ const oldRenderCart=window.renderCart;
+ window.renderCart=function(){
+  if(oldRenderCart)oldRenderCart();
+  const panel=document.getElementById("checkoutPanel");if(!panel||!Object.keys(cart).length)return;
+  const sub=subtotal(),fee=delivery(sub),off=discount(sub),total=Math.max(0,sub+fee-off);
+  let widget=document.getElementById("svCouponBox");
+  if(!widget){widget=document.createElement("div");widget.id="svCouponBox";widget.className="panel";panel.prepend(widget);}
+  widget.innerHTML='<label>Coupon Code</label><div class="row"><input id="svCouponCode" placeholder="कोड डालें" value="'+escText(appliedCoupon?.code||"")+'"><button type="button" onclick="svApplyCoupon()">Apply</button><button type="button" class="secondary" onclick="svRemoveCoupon()">Remove</button></div><p class="muted">'+escText(couponMessage)+'</p><div class="row between"><span>सामान</span><b>'+money(sub)+'</b></div><div class="row between"><span>डिलीवरी</span><b>'+money(fee)+'</b></div><div class="row between"><span>Discount</span><b>− '+money(off)+'</b></div><div class="row between"><strong>कुल देय</strong><strong>'+money(total)+'</strong></div>'+(shipping.deliveryEstimate?'<small class="muted">अनुमानित डिलीवरी: '+escText(shipping.deliveryEstimate)+'</small>':"");
+ };
+ window.svApplyCoupon=async function(){
+  const code=(document.getElementById("svCouponCode")?.value||"").trim().toUpperCase();if(!code)return alert("Coupon code भरें।");
+  try{
+   const q=await db.collection("coupons").where("code","==",code).limit(1).get();
+   if(q.empty){appliedCoupon=null;couponMessage="यह Coupon उपलब्ध नहीं है।";renderCart();return;}
+   const c=q.docs[0].data(),sub=subtotal(),expiry=c.expires?new Date(c.expires+"T23:59:59"):null;
+   if(c.active===false||(expiry&&!isNaN(expiry)&&expiry<new Date())||sub<amount(c.minOrder)){appliedCoupon=null;couponMessage="Coupon की शर्तें पूरी नहीं हुईं।";renderCart();return;}
+   if(!["percent","fixed"].includes(String(c.type).toLowerCase())||amount(c.value)<=0){appliedCoupon=null;couponMessage="Coupon configuration सही नहीं है।";renderCart();return;}
+   appliedCoupon={...c,code};couponMessage="Coupon लागू हो गया।";renderCart();
+  }catch(e){couponMessage="Coupon जाँच नहीं हो सकी: "+e.message;renderCart();}
+ };
+ window.svRemoveCoupon=function(){appliedCoupon=null;couponMessage="Coupon हटा दिया गया।";renderCart();};
+ const oldPlaceOrder=window.placeOrder;
+ window.placeOrder=async function(){
+  const user=window.auth?.currentUser;if(!user){alert("ऑर्डर करने से पहले Login करें।");showTab("auth");return;}
+  const profile=await db.collection("users").doc(user.uid).get();
+  if(profile.exists&&profile.data().blocked===true){alert("आपका Customer account अस्थायी रूप से Block है। Support से संपर्क करें।");return;}
+  const name=document.getElementById("cname")?.value.trim(),phone=document.getElementById("cphone")?.value.trim(),address=document.getElementById("caddress")?.value.trim();
+  if(!name||!/^[0-9]{10}$/.test(phone)||!address){alert("कृपया नाम, सही 10 अंकों का मोबाइल नंबर और पूरा पता भरें।");return;}
+  const items=Object.entries(cart).map(([id,qty])=>{const p=products.find(x=>String(x.id)===String(id));return p?{productId:String(p.id),name:p.name,price:amount(p.price),qty,seller:p.seller||"ShopVira Seller",sellerUid:p.sellerUid||""}:null;}).filter(Boolean);
+  if(!items.length){alert("आपका Cart खाली है।");return;}
+  const sub=items.reduce((n,x)=>n+x.price*x.qty,0),fee=delivery(sub),off=discount(sub),total=Math.max(0,sub+fee-off);
+  const order={id:"SV"+Date.now().toString().slice(-7),uid:user.uid,customerEmail:user.email||"",name,phone,address,payment:document.getElementById("cpay").value,items,subtotal:sub,deliveryFee:fee,discount:off,couponCode:appliedCoupon?.code||"",total,commission:Math.round(sub*0.05*100)/100,status:"नया ऑर्डर",date:new Date().toLocaleString("hi-IN")};
+  try{const ref=await db.collection("orders").add({...order,createdAt:firebase.firestore.FieldValue.serverTimestamp()});order.firestoreId=ref.id;orders.unshift(order);cart={};appliedCoupon=null;couponMessage="";save();updateCount();renderCart();alert("ऑर्डर Firebase में सेव हो गया! Order ID: "+order.id);}
+  catch(e){console.error(e);alert("ऑर्डर सेव नहीं हुआ: "+e.message);}
+ };
+ db.collection("categories").onSnapshot(snap=>{
+  if(typeof cats==="undefined")return;
+  const cloud=snap.docs.map(d=>d.data().name).filter(Boolean);
+  const base=["सभी",...cloud];cats.splice(0,cats.length,...(cloud.length?base:["सभी","किराना","फल और सब्जियाँ","घरेलू सामान","पर्सनल केयर","कपड़े और फैशन","किचन सामान","इलेक्ट्रॉनिक्स","स्टेशनरी"]));
+  renderCats();renderProducts();
+ },err=>console.warn("Category sync:",err.message));
+ db.collection("banners").where("active","==",true).onSnapshot(snap=>{activeBanners=snap.docs.map(d=>d.data());bannerHtml();},err=>console.warn("Banner sync:",err.message));
+ db.collection("settings").doc("shipping").onSnapshot(doc=>{if(doc.exists)shipping={...shipping,...doc.data()};if(!document.getElementById("cart").classList.contains("hide"))renderCart();},err=>console.warn("Shipping settings:",err.message));
+})();
