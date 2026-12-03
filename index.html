@@ -290,8 +290,22 @@ async function renderAdminProducts(){
     box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है। पहले Admin Login करें।</div>';
     return;
   }
+  try {
+    const cloud=await window.db.collection("products").get();
+    if(cloud.empty){
+      const batch=window.db.batch();
+      products.forEach(p=>batch.set(window.db.collection("products").doc(String(p.id)),p));
+      await batch.commit();
+    }else{
+      products=cloud.docs.map(d=>({...d.data(),id:Number(d.id)}));
+      save();renderProducts();renderSeller();
+    }
+  } catch(error) {
+    box.innerHTML='<div class="empty">Firebase Product Sync नहीं हो पाया: '+esc(error.message)+'। Firestore Rules प्रकाशित करें।</div>';
+    return;
+  }
   box.innerHTML=`
-    <div class="admin-card-head"><div><h3>Product catalogue</h3><p>नया सामान जोड़ें या मौजूदा सामान हटाएँ</p></div><b>${products.length} Products</b></div>
+    <div class="admin-card-head"><div><h3>Product catalogue</h3><p>सभी ग्राहकों के लिए Firebase में साझा Product सूची</p></div><b>${products.length} Products</b></div>
     <div class="panel" style="margin:10px 0;background:#faf9ff">
       <h3 style="margin:0 0 8px">＋ नया Product जोड़ें</h3>
       <div class="formgrid">
@@ -317,15 +331,21 @@ async function addAdminProduct(){
   const price=Number(document.getElementById("adminPprice").value);
   if(!name||!Number.isFinite(price)||price<=0){alert("Product का नाम और सही कीमत भरें।");return;}
   const product={id:Date.now(),name,cat:document.getElementById("adminPcat").value,price,seller:document.getElementById("adminPseller").value.trim()||"ShopVira Store",emoji:document.getElementById("adminPemoji").value.trim()||"🛍️"};
-  products.unshift(product);save();renderProducts();renderSeller();await renderAdminProducts();
-  alert("Product सूची में जोड़ दिया गया।");
+  try{
+    await window.db.collection("products").doc(String(product.id)).set(product);
+    products.unshift(product);save();renderProducts();renderSeller();await renderAdminProducts();
+    alert("Product Firebase में सेव हो गया। अब सभी ग्राहकों को दिखेगा।");
+  }catch(error){alert("Product सेव नहीं हुआ: "+error.message+"। Firestore Rules जाँचें।");}
 }
 async function deleteAdminProduct(id){
   if(!await isShopViraAdmin()){alert("केवल Admin Product हटा सकता है।");return;}
   const product=products.find(p=>p.id===id);
   if(!product||!confirm("क्या आप '"+product.name+"' को Product सूची से हटाना चाहते हैं?"))return;
-  products=products.filter(p=>p.id!==id);delete cart[id];save();updateCount();renderProducts();renderCart();renderSeller();await renderAdminProducts();
-  alert("Product सूची से हटा दिया गया।");
+  try{
+    await window.db.collection("products").doc(String(id)).delete();
+    products=products.filter(p=>p.id!==id);delete cart[id];save();updateCount();renderProducts();renderCart();renderSeller();await renderAdminProducts();
+    alert("Product Firebase से हट गया। अब सभी ग्राहकों की सूची से भी हटेगा।");
+  }catch(error){alert("Product हटाया नहीं गया: "+error.message+"। Firestore Rules जाँचें।");}
 }
 function adminView(view,button){
   document.querySelectorAll(".admin-link").forEach(el=>el.classList.remove("selected"));
@@ -381,6 +401,12 @@ window.db = firebase.firestore();
 window.storage = firebase.storage();
 
 console.log("ShopVira Firebase Connected!");
+// Shared catalogue: live updates from Firestore appear on every customer's device.
+window.db.collection("products").onSnapshot(snapshot=>{
+  if(snapshot.empty) return; // Keep demo catalogue until Admin performs the first cloud sync.
+  products=snapshot.docs.map(doc=>({...doc.data(),id:Number(doc.id)}));
+  save();renderCats();renderProducts();renderSeller();
+},error=>console.warn("Shared product sync unavailable:",error.message));
   function registerUser(){
   let email=document.getElementById("authEmail").value.trim();
   let password=document.getElementById("authPassword").value;
