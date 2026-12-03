@@ -449,7 +449,7 @@ async function deleteAdminProduct(id){
   }catch(error){alert("Product हटाया नहीं गया: "+error.message+"। Firestore Rules जाँचें।");}
 }
 async function renderAdminCustomers(){
-  const box=document.getElementById("adminOrders");
+  const box=document.getElementById("adminExtra");
   box.innerHTML='<div class="empty">Customers लोड हो रहे हैं...</div>';
   if(!await isShopViraAdmin()){
     box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है। पहले Admin Login करें।</div>';
@@ -515,7 +515,7 @@ function adminView(view,button){
   else{renderAdmin();}
 }
 async function renderAdminSellerApplications(){
-  const box=document.getElementById("adminOrders");
+  const box=document.getElementById("adminExtra");
   box.innerHTML='<div class="empty">Seller applications लोड हो रहे हैं...</div>';
   if(!await isShopViraAdmin()){box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है।</div>';return;}
   try{
