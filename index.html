@@ -120,22 +120,10 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
   <div class="sv-mobile-top">
     <div class="sv-mobile-logo">ShopVira <small>EVERYDAY SHOPPING</small></div>
     <button class="sv-location" onclick="showTab('auth')">⌂ <span>डिलीवरी पता चुनें</span>⌄</button>
-    <div class="sv-shortcuts">
-      <button onclick="svQuickSearch('फैशन')"><span>👕</span>Fashion</button>
-      <button onclick="svQuickSearch('ऑफर')"><span>🏷️</span>Offers</button>
-      <button onclick="svQuickSearch('इलेक्ट्रॉनिक्स')"><span>📱</span>Electronics</button>
-      <button onclick="svQuickSearch('किराना')"><span>🛒</span>Grocery</button>
-    </div>
+    <div class="sv-shortcuts" id="svMobileShortcuts" aria-label="ShopVira categories"></div>
     <div class="sv-mobile-search"><span>⌕</span><input id="svMobileSearch" placeholder="सामान खोजें..." oninput="document.getElementById('search').value=this.value;renderProducts()"><button onclick="showTab('home')">▦</button></div>
   </div>
-  <div class="sv-mobile-category">
-    <button onclick="svQuickSearch('')">✨ For You</button>
-    <button onclick="svQuickSearch('Fashion')">👕 Fashion</button>
-    <button onclick="svQuickSearch('Mobile')">📱 Mobiles</button>
-    <button onclick="svQuickSearch('Electronics')">💻 Electronics</button>
-    <button onclick="svQuickSearch('Beauty')">💄 Beauty</button>
-    <button onclick="svQuickSearch('Home')">🏠 Home</button>
-  </div>
+  <div class="sv-mobile-category" id="svMobileCategory" aria-label="ShopVira categories"></div>
 </div>
 <div id="customerBanners" class="sv-banner-wrap"></div>
 <div class="searchrow"><input id="search" placeholder="सामान खोजें..." oninput="renderProducts()"><button onclick="document.getElementById('search').value='';renderProducts()">रीसेट</button></div>
@@ -245,7 +233,13 @@ if(t==="seller")renderSeller();
 if(t==="admin")renderAdmin();
 window.scrollTo({top:0,behavior:"smooth"});
 }
-function renderCats(){document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="activeCat=${JSON.stringify(c)};renderCats();renderProducts()">${c}</button>`).join("")}
+function renderCats(){
+ document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="svSelectCategory(${JSON.stringify(c)})">${c}</button>`).join("");
+ const mobileCats=document.getElementById("svMobileCategory");
+ if(mobileCats)mobileCats.innerHTML=cats.map(c=>`<button class="${c===activeCat?'active':''}" onclick="svSelectCategory(${JSON.stringify(c)})">${c}</button>`).join("");
+ const shortcuts=document.getElementById("svMobileShortcuts");
+ if(shortcuts)shortcuts.innerHTML=cats.filter(c=>c!=="सभी").slice(0,4).map((c,i)=>`<button onclick="svSelectCategory(${JSON.stringify(c)})"><span>${["🛒","🥬","🏠","🧴"][i]||"🛍️"}</span>${c}</button>`).join("");
+}
 function renderProducts(){let q=(document.getElementById("search").value||"").toLowerCase();let list=products.filter(p=>{const name=String(p.name||"Product"),cat=String(p.cat||p.category||"अन्य");return(activeCat==="सभी"||cat===activeCat)&&(name.toLowerCase().includes(q)||cat.toLowerCase().includes(q));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const cat=String(p.cat||p.category||"अन्य"),name=String(p.name||"Product");return `<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"ShopVira Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="svToggleWishlist(${p.id})">♡</button><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`<div class="empty">कोई सामान नहीं मिला।</div>`}
 function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
 function updateCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
@@ -734,7 +728,8 @@ window.auth.onAuthStateChanged(async (user)=>{
  <button onclick="showTab('cart');svSetBottom(this)"><span>🛒</span>Cart <small id="svBottomCart">0</small></button>
 </nav>
 <script>
-function svQuickSearch(q){const x=document.getElementById('search');if(x){x.value=q;renderProducts();}const m=document.getElementById('svMobileSearch');if(m)m.value=q;}
+function svQuickSearch(q){const x=document.getElementById('search');if(x){x.value=q;activeCat="सभी";renderCats();renderProducts();}const m=document.getElementById('svMobileSearch');if(m)m.value=q;}
+function svSelectCategory(category){activeCat=category;document.getElementById('search').value='';const m=document.getElementById('svMobileSearch');if(m)m.value='';renderCats();renderProducts();}
 function svSetBottom(el){document.querySelectorAll('.sv-mobile-bottom button').forEach(x=>x.classList.remove('active'));el.classList.add('active');}
 </script>
 </body></html>
