@@ -160,5 +160,59 @@ window.db = firebase.firestore();
 window.storage = firebase.storage();
 
 console.log("ShopVira Firebase Connected!");
+  function registerUser(){
+  let email=document.getElementById("authEmail").value.trim();
+  let password=document.getElementById("authPassword").value;
+
+  if(!email || password.length<6){
+    document.getElementById("authMessage").textContent="सही ईमेल और कम से कम 6 अक्षर का पासवर्ड लिखें।";
+    return;
+  }
+
+  window.auth.createUserWithEmailAndPassword(email,password)
+  .then(async (result)=>{
+    await window.db.collection("users").doc(result.user.uid).set({
+      name: email.split("@")[0],
+      email: email,
+      
+    });
+    document.getElementById("authMessage").textContent="अकाउंट बन गया!";
+  })
+  .catch(error=>{
+    document.getElementById("authMessage").textContent=error.message;
+  });
+}
+
+function loginUser(){
+  let email=document.getElementById("authEmail").value.trim();
+  let password=document.getElementById("authPassword").value;
+
+  window.auth.signInWithEmailAndPassword(email,password)
+  .then(()=>{
+    document.getElementById("authMessage").textContent="Login सफल हुआ!";
+  })
+  .catch(error=>{
+    document.getElementById("authMessage").textContent=error.message;
+  });
+}
+
+function logoutUser(){
+  window.auth.signOut();
+}
+
+window.auth.onAuthStateChanged(async (user)=>{
+  let info=document.getElementById("userInfo");
+  let logout=document.getElementById("logoutBtn");
+
+  if(user){
+    let doc=await window.db.collection("users").doc(user.uid).get();
+    let role=doc.exists ? doc.data().role : "customer";
+    info.textContent="नमस्ते, "+user.email+" ("+role+")";
+    logout.classList.remove("hide");
+  }else{
+    info.textContent="";
+    logout.classList.add("hide");
+  }
+});
 </script>
 </body></html>
