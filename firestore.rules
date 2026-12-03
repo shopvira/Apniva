@@ -93,6 +93,12 @@ service cloud.firestore {
       allow create, update, delete: if isAdmin();
     }
 
+
+    // A customer can manage only their own saved wishlist items.
+    match /users/{userId}/wishlist/{productId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
     // Customers create their own orders; blocked customers cannot place orders.
     match /orders/{orderId} {
       allow create: if signedIn()
