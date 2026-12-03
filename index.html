@@ -49,11 +49,17 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
   <div class="panel">
     <h2>ShopVira Login / Registration</h2>
 
+    <label>पूरा नाम (नए ग्राहक के लिए)</label>
+    <input id="authName" type="text" placeholder="अपना पूरा नाम">
+
+    <label>मोबाइल नंबर (नए ग्राहक के लिए)</label>
+    <input id="authPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+
     <label>ईमेल</label>
     <input id="authEmail" type="email" placeholder="अपना ईमेल लिखें">
 
     <label>पासवर्ड</label>
-    <input id="authPassword" type="password" placeholder="पासवर्ड लिखें">
+    <input id="authPassword" type="password" placeholder="कम से कम 6 अक्षर">
 
     <button onclick="registerUser()">नया ग्राहक अकाउंट बनाएँ</button>
     <button class="secondary" onclick="loginUser()">Login करें</button>
@@ -364,7 +370,7 @@ async function renderAdminCustomers(){
       <div class="orderline">
         <div class="grow">
           <b>${esc(user.name||"ShopVira Customer")}</b>
-          <div class="muted">${esc(user.email||"ईमेल उपलब्ध नहीं")} · Customer</div>
+          <div class="muted">${esc(user.email||"ईमेल उपलब्ध नहीं")} · ${esc(user.phone||"मोबाइल उपलब्ध नहीं")}</div>
           <div class="muted">Customer ID: ${esc(user.uid.slice(0,12))}…</div>
         </div>
         <span class="pill">Registered</span>
@@ -390,13 +396,14 @@ function filterAdminCustomers(){
   const customers=window.shopViraCustomers||[];
   const rows=customers.filter(user=>
     String(user.name||"").toLowerCase().includes(term)||
-    String(user.email||"").toLowerCase().includes(term)
+    String(user.email||"").toLowerCase().includes(term)||
+    String(user.phone||"").toLowerCase().includes(term)
   );
   document.getElementById("customerRows").innerHTML=rows.map(user=>`
     <div class="orderline">
       <div class="grow">
         <b>${esc(user.name||"ShopVira Customer")}</b>
-        <div class="muted">${esc(user.email||"ईमेल उपलब्ध नहीं")} · Customer</div>
+        <div class="muted">${esc(user.email||"ईमेल उपलब्ध नहीं")} · ${esc(user.phone||"मोबाइल उपलब्ध नहीं")}</div>
         <div class="muted">Customer ID: ${esc(user.uid.slice(0,12))}…</div>
       </div>
       <span class="pill">Registered</span>
@@ -461,22 +468,25 @@ window.db.collection("products").onSnapshot(snapshot=>{
   save();renderCats();renderProducts();renderSeller();
 },error=>console.warn("Shared product sync unavailable:",error.message));
   function registerUser(){
+  let name=document.getElementById("authName").value.trim();
+  let phone=document.getElementById("authPhone").value.trim();
   let email=document.getElementById("authEmail").value.trim();
   let password=document.getElementById("authPassword").value;
 
-  if(!email || password.length<6){
-    document.getElementById("authMessage").textContent="सही ईमेल और कम से कम 6 अक्षर का पासवर्ड लिखें।";
+  if(!name || !/^[0-9]{10}$/.test(phone) || !email || password.length<6){
+    document.getElementById("authMessage").textContent="नाम, सही 10 अंकों का मोबाइल, ईमेल और कम से कम 6 अक्षर का पासवर्ड भरें।";
     return;
   }
 
   window.auth.createUserWithEmailAndPassword(email,password)
   .then(async (result)=>{
     await window.db.collection("users").doc(result.user.uid).set({
-      name: email.split("@")[0],
-      email: email,
-      
+      name,
+      phone,
+      email,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
-    document.getElementById("authMessage").textContent="अकाउंट बन गया!";
+    document.getElementById("authMessage").textContent="अकाउंट बन गया! ShopVira में आपका स्वागत है।";
   })
   .catch(error=>{
     document.getElementById("authMessage").textContent=error.message;
