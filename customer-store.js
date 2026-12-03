@@ -54,4 +54,29 @@
  },err=>console.warn("Category sync:",err.message));
  db.collection("banners").where("active","==",true).onSnapshot(snap=>{activeBanners=snap.docs.map(d=>d.data());bannerHtml();},err=>console.warn("Banner sync:",err.message));
  db.collection("settings").doc("shipping").onSnapshot(doc=>{if(doc.exists)shipping={...shipping,...doc.data()};if(!document.getElementById("cart").classList.contains("hide"))renderCart();},err=>console.warn("Shipping settings:",err.message));
+
+ async function renderCustomerOrders(){
+  const box=document.getElementById("customerOrders"),user=auth.currentUser;
+  if(!box)return;
+  if(!user){box.innerHTML='<div class="empty">अपने Orders देखने के लिए Login करें। <button onclick="showTab(\\'auth\\')">Login</button></div>';return;}
+  box.innerHTML='<div class="muted">आपके Orders लोड हो रहे हैं...</div>';
+  try{
+   const q=await db.collection("orders").where("uid","==",user.uid).get();
+   const docs=q.docs.map(d=>({...d.data(),_docId:d.id})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+   box.innerHTML=docs.map(o=>'<div class="orderline"><div class="grow"><b>'+escText(o.id||o._docId)+'</b><div class="muted">'+escText(o.date||"")+' · '+escText(o.status||"नया ऑर्डर")+'</div><div class="muted">'+(o.items||[]).map(i=>escText(i.name)+' × '+i.qty).join(", ")+'</div><b>'+money(o.total||0)+'</b><div class="muted">Return: '+escText(o.returnStatus||"नहीं")+'</div></div>'+(["पूरा हुआ","डिलीवरी में","पैक किया","स्वीकार किया","नया ऑर्डर"].includes(o.status)&&!["requested","approved"].includes(o.returnStatus)?'<button class="smallbtn" onclick="customerRequestReturn(\\''+o._docId+'\\')">Return माँगें</button>':"")+'</div>').join("")||'<div class="empty">अभी कोई Order नहीं है।</div>';
+  }catch(e){box.innerHTML='<div class="empty">Orders लोड नहीं हुए: '+escText(e.message)+'</div>';}
+ }
+ window.renderCustomerOrders=renderCustomerOrders;
+ window.customerRequestReturn=async function(id){
+  const user=auth.currentUser;if(!user)return alert("पहले Login करें।");
+  const reason=prompt("Return का कारण लिखें:");if(!reason||!reason.trim())return;
+  const ref=db.collection("orders").doc(id),snap=await ref.get();if(!snap.exists||snap.data().uid!==user.uid)return alert("Order नहीं मिला।");
+  if(snap.data().returnStatus==="requested"||snap.data().returnStatus==="approved")return alert("इस Order पर Return पहले से दर्ज है।");
+  await db.collection("returns").add({orderId:id,uid:user.uid,reason:reason.trim(),amount:Number(snap.data().total||0),status:"requested",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await ref.update({returnStatus:"requested"});
+  alert("Return request Admin को भेज दी गई।");renderCustomerOrders();
+ };
+ const oldShowTab=window.showTab;
+ window.showTab=function(t){oldShowTab(t);if(t==="cart")renderCustomerOrders();};
+
 })();
