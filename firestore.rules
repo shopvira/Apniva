@@ -84,10 +84,13 @@ service cloud.firestore {
 
     // Returns and financial records are restricted to admins.
     match /returns/{returnId} {
-      allow read, create, update, delete: if isAdmin();
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isAdmin();
     }
     match /payments/{paymentId} {
-      allow read, create, update, delete: if isAdmin();
+      allow read: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid);
+      allow create, update, delete: if isAdmin();
     }
 
     // Customers create their own orders; blocked customers cannot place orders.
@@ -96,7 +99,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
           || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('blocked', false) != true);
-      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow read: if isAdmin() || (signedIn() && (resource.data.uid == request.auth.uid || (isApprovedSeller() && resource.data.get("sellerUids", []).hasAny([request.auth.uid]))));
       allow update: if isAdmin();
       allow delete: if isAdmin();
     }
