@@ -386,7 +386,7 @@ async function isShopViraAdmin(){
   return doc.exists && doc.data().role==="admin";
 }
 async function renderAdminProducts(){
-  const box=document.getElementById("adminOrders");
+  const box=document.getElementById("adminExtra");
   if(!await isShopViraAdmin()){
     box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है। पहले Admin Login करें।</div>';
     return;
