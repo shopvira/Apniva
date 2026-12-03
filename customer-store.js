@@ -42,7 +42,7 @@
   const items=Object.entries(cart).map(([id,qty])=>{const p=products.find(x=>String(x.id)===String(id));return p?{productId:String(p.id),name:p.name,price:amount(p.price),qty,seller:p.seller||"ShopVira Seller",sellerUid:p.sellerUid||""}:null;}).filter(Boolean);
   if(!items.length){alert("आपका Cart खाली है।");return;}
   const sub=items.reduce((n,x)=>n+x.price*x.qty,0),fee=delivery(sub),off=discount(sub),total=Math.max(0,sub+fee-off);
-  const order={id:"SV"+Date.now().toString().slice(-7),uid:user.uid,customerEmail:user.email||"",name,phone,address,payment:document.getElementById("cpay").value,items,subtotal:sub,deliveryFee:fee,discount:off,couponCode:appliedCoupon?.code||"",total,commission:Math.round(sub*0.05*100)/100,status:"नया ऑर्डर",date:new Date().toLocaleString("hi-IN")};
+  const order={id:"SV"+Date.now().toString().slice(-7),uid:user.uid,sellerUids:[...new Set(items.map(i=>i.sellerUid).filter(Boolean))],customerEmail:user.email||"",name,phone,address,payment:document.getElementById("cpay").value,items,subtotal:sub,deliveryFee:fee,discount:off,couponCode:appliedCoupon?.code||"",total,commission:Math.round(sub*0.05*100)/100,status:"नया ऑर्डर",date:new Date().toLocaleString("hi-IN")};
   try{const ref=await db.collection("orders").add({...order,createdAt:firebase.firestore.FieldValue.serverTimestamp()});order.firestoreId=ref.id;orders.unshift(order);cart={};appliedCoupon=null;couponMessage="";save();updateCount();renderCart();alert("ऑर्डर Firebase में सेव हो गया! Order ID: "+order.id);}
   catch(e){console.error(e);alert("ऑर्डर सेव नहीं हुआ: "+e.message);}
  };
