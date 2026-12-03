@@ -140,7 +140,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <div id="customerBanners" class="sv-banner-wrap"></div>
 <div class="searchrow"><input id="search" placeholder="सामान खोजें..." oninput="renderProducts()"><button onclick="document.getElementById('search').value='';renderProducts()">रीसेट</button></div>
 <div class="chips" id="categories"></div>
-<div class="sectionhead"><h2>आपके लिए सामान</h2><span class="muted" id="productCount"></span></div>
+<div class="sectionhead"><h2>आपके लिए सामान</h2><div class="row"><span class="muted" id="productCount"></span><button class="secondary smallbtn" onclick="showTab(\'wishlist\')">♡ Wishlist</button></div></div>
 <div class="grid" id="products"></div>
 </section>
 <section id="cart" class="hide">
@@ -148,6 +148,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <div class="panel" id="cartItems"></div>
 <div class="panel" id="checkoutPanel"></div><div class="sectionhead"><h2>मेरे Orders और Returns</h2></div><div class="panel" id="customerOrders"></div>
 </section>
+<section id="wishlist" class="hide"><div class="sectionhead"><h2>♡ मेरी Wishlist</h2><button class="secondary smallbtn" onclick="showTab(\'home\')">खरीदारी जारी रखें</button></div><div class="panel" id="customerWishlist"><div class="empty">Wishlist लोड हो रही है...</div></div></section>
 <section id="seller" class="hide">
 <div class="sectionhead"><h2>Seller Centre</h2><span class="pill">कमीशन 5%</span></div>
 <div class="panel" id="sellerAccountPanel">
@@ -233,7 +234,7 @@ const cats=["सभी","किराना","फल और सब्जिय�
 function save(){localStorage.setItem("sv_products",JSON.stringify(products));localStorage.setItem("sv_cart",JSON.stringify(cart));localStorage.setItem("sv_orders",JSON.stringify(orders));}
 function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
 function showTab(t){
-["home","cart","seller","admin","auth"].forEach(x=>{
+["home","cart","seller","admin","auth","wishlist"].forEach(x=>{
 let el=document.getElementById(x);
 if(el) el.classList.toggle("hide",x!==t);
 let nav=document.getElementById("nav-"+x);
@@ -245,7 +246,7 @@ if(t==="admin")renderAdmin();
 window.scrollTo({top:0,behavior:"smooth"});
 }
 function renderCats(){document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="activeCat=${JSON.stringify(c)};renderCats();renderProducts()">${c}</button>`).join("")}
-function renderProducts(){let q=(document.getElementById("search").value||"").toLowerCase();let list=products.filter(p=>(activeCat==="सभी"||p.cat===activeCat)&&(p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)));document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${p.cat}</span><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"ShopVira Seller")}</span><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></article>`).join(""):`<div class="empty">कोई सामान नहीं मिला।</div>`}
+function renderProducts(){let q=(document.getElementById("search").value||"").toLowerCase();let list=products.filter(p=>(activeCat==="सभी"||p.cat===activeCat)&&(p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)));document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${p.cat}</span><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"ShopVira Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="svToggleWishlist(${p.id})">♡</button><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`).join(""):`<div class="empty">कोई सामान नहीं मिला।</div>`}
 function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
 function updateCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function cartTotal(){return Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id==id)?.price||0)*n,0)}
