@@ -1,4 +1,4 @@
-<!doctype html>
+se<!doctype html>
 <html lang="hi">
 <head>
 <meta charset="utf-8">
@@ -103,38 +103,15 @@ function updateStatus(id,status){let o=orders.find(x=>x.id===id);if(o){o.status=
 function resetDemo(){if(confirm("क्या आप सभी डेमो बदलाव हटाना चाहते हैं?")){products=starter;cart={};orders=[];save();updateCount();renderProducts();renderAdmin();renderSeller()}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.getElementById("year").textContent=new Date().getFullYear();renderCats();renderProducts();updateCount();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
-</script><section class="panel" id="shopviraLogin">
-  <h2>ShopVira Login</h2>
+</script>
+<!-- SHOPVIRA FIREBASE CONNECTION -->
 
-  <h3>Customer Login – Mobile OTP</h3>
-  <input id="loginPhone" placeholder="+91 9876543210" type="tel">
-  <div id="recaptcha-container"></div>
-  <button onclick="sendCustomerOTP()">Send OTP</button>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
-  <input id="loginOTP" placeholder="Enter OTP">
-  <button onclick="verifyCustomerOTP()">Verify OTP</button>
-
-  <hr>
-
-  <h3>Admin Login</h3>
-  <input id="adminEmail" type="email" placeholder="Admin Email">
-  <input id="adminPassword" type="password" placeholder="Admin Password">
-  <button onclick="adminLogin()">Admin Login</button>
-
-  <p id="loginMessage"></p>
-  <button onclick="shopviraLogout()">Logout</button>
-</section>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {
-  getAuth,
-  RecaptchaVerifier,
-  signInWithPhoneNumber,
-  signInWithEmailAndPassword,
-  signOut
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-
+<script>
 const firebaseConfig = {
   apiKey: "AIzaSyCUL_-w6UojhOnyaoTDy7yKeGJ4DKsHfGU",
   authDomain: "shopvira.firebaseapp.com",
@@ -144,55 +121,13 @@ const firebaseConfig = {
   appId: "1:77331277410:web:cb5ea168b2841f1e95d33b"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-let confirmationResult;
-let recaptchaVerifier;
+firebase.initializeApp(firebaseConfig);
 
-window.sendCustomerOTP = async function() {
-  try {
-    const phone = document.getElementById("loginPhone").value.trim();
-    if (!/^\+91[0-9]{10}$/.test(phone)) {
-      throw new Error("Mobile number +91 ke saath likhein.");
-    }
+window.auth = firebase.auth();
+window.db = firebase.firestore();
+window.storage = firebase.storage();
 
-    if (!recaptchaVerifier) {
-      recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {});
-    }
-
-    await recaptchaVerifier.render();
-    confirmationResult = await signInWithPhoneNumber(auth, phone, recaptchaVerifier);
-    document.getElementById("loginMessage").textContent = "OTP bhej diya gaya hai.";
-  } catch (error) {
-    document.getElementById("loginMessage").textContent = error.message;
-  }
-};
-
-window.verifyCustomerOTP = async function() {
-  try {
-    const otp = document.getElementById("loginOTP").value.trim();
-    if (!confirmationResult) throw new Error("Pehle OTP bhejein.");
-    await confirmationResult.confirm(otp);
-    document.getElementById("loginMessage").textContent = "Customer login successful!";
-  } catch (error) {
-    document.getElementById("loginMessage").textContent = error.message;
-  }
-};
-
-window.adminLogin = async function() {
-  try {
-    const email = document.getElementById("adminEmail").value.trim();
-    const password = document.getElementById("adminPassword").value;
-    await signInWithEmailAndPassword(auth, email, password);
-    document.getElementById("loginMessage").textContent = "Admin login successful!";
-  } catch (error) {
-    document.getElementById("loginMessage").textContent = error.message;
-  }
-};
-
-window.shopviraLogout = async function() {
-  await signOut(auth);
-  document.getElementById("loginMessage").textContent = "Logout successful.";
-};
+console.log("ShopVira Firebase Connected!");
 </script>
+
 </body></html>
