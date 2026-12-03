@@ -29,7 +29,28 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <header><div class="top"><div><div class="logo">ShopVira <span style="font-size:11px;background:#ffffff30;padding:4px 7px;border-radius:7px;vertical-align:middle">BETA</span></div><div class="tag">Your Everyday Shopping Destination</div></div><div class="headright"><button class="white" onclick="showTab('cart')">🛒 Cart <span id="cartCount">0</span></button></div></div></header>
 <main>
 <section class="hero"><div><h1>हर दिन की खरीदारी,<br>अब एक ही जगह!</h1><p>किराना • घर का सामान • फैशन • इलेक्ट्रॉनिक्स</p><p style="margin-top:14px"><span class="pill">आसान खरीदारी</span></p></div><div class="emoji">🛍️</div></section>
-<div class="nav">
+<div id="loginBar" style="text-align:right;margin:10px 0">
+  <button onclick="showTab('auth')">Login / Register</button>
+  <span id="userInfo"></span>
+  <button id="logoutBtn" class="secondary hide" onclick="logoutUser()">Logout</button>
+</div>
+
+<section id="auth" class="hide">
+  <div class="panel">
+    <h2>ShopVira Login / Registration</h2>
+
+    <label>ईमेल</label>
+    <input id="authEmail" type="email" placeholder="अपना ईमेल लिखें">
+
+    <label>पासवर्ड</label>
+    <input id="authPassword" type="password" placeholder="पासवर्ड लिखें">
+
+    <button onclick="registerUser()">नया ग्राहक अकाउंट बनाएँ</button>
+    <button class="secondary" onclick="loginUser()">Login करें</button>
+
+    <p id="authMessage" class="muted"></p>
+  </div>
+</section><div class="nav">
 <button id="nav-home" class="active" onclick="showTab('home')">🏠 ग्राहक</button>
 <button id="nav-cart" onclick="showTab('cart')">🛒 कार्ट</button>
 <button id="nav-seller" onclick="showTab('seller')">🏪 Seller Panel</button>
