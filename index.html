@@ -58,7 +58,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
  body>header{display:none}
  main{padding:0 12px 30px}
  .sv-mobile-store{display:block;margin:0 -12px}
- .hero{border-radius:0 0 18px 18px;margin:0 -12px 12px;padding:17px 16px}
+ .hero{display:none!important}
  #loginBar{display:none!important}
  main>.nav{display:none}
  #home>.searchrow{display:none}
@@ -66,10 +66,10 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
  #home>.sectionhead{margin-top:14px}
  #customerBanners{margin:10px 0;display:flex;overflow-x:auto;grid-auto-flow:column;grid-auto-columns:88%;scroll-snap-type:x mandatory}
  #customerBanners .sv-banner{scroll-snap-align:start;min-height:120px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#products:has(>.product:only-child){grid-template-columns:minmax(0,1fr)}#products:has(>.product:only-child) .product{display:grid;grid-template-columns:38% minmax(0,1fr);min-height:170px}#products:has(>.product:only-child) .product .pic{height:100%;min-height:170px}#products:has(>.product:only-child) .product .info{justify-content:center}
  .product{border-radius:13px}
  .product .pic{height:132px}
- .product .info{padding:10px}
+ .product .info{padding:10px;gap:7px}.product .info .row{margin-top:4px}.product .info .row button:last-child{flex:1}
  .product h3{font-size:13px}
  .product .info button{font-size:11px;padding:9px}
  .sv-mobile-bottom{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;z-index:20;left:10px;right:10px;bottom:8px;background:#fff;border:1px solid #e7e3f1;border-radius:22px;box-shadow:0 5px 24px #21105b25;padding:7px 5px calc(7px + env(safe-area-inset-bottom))}
@@ -246,7 +246,7 @@ if(t==="admin")renderAdmin();
 window.scrollTo({top:0,behavior:"smooth"});
 }
 function renderCats(){document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="activeCat=${JSON.stringify(c)};renderCats();renderProducts()">${c}</button>`).join("")}
-function renderProducts(){let q=(document.getElementById("search").value||"").toLowerCase();let list=products.filter(p=>(activeCat==="सभी"||p.cat===activeCat)&&(p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)));document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${p.cat}</span><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"ShopVira Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="svToggleWishlist(${p.id})">♡</button><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`).join(""):`<div class="empty">कोई सामान नहीं मिला।</div>`}
+function renderProducts(){let q=(document.getElementById("search").value||"").toLowerCase();let list=products.filter(p=>{const name=String(p.name||"Product"),cat=String(p.cat||p.category||"अन्य");return(activeCat==="सभी"||cat===activeCat)&&(name.toLowerCase().includes(q)||cat.toLowerCase().includes(q));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const cat=String(p.cat||p.category||"अन्य"),name=String(p.name||"Product");return `<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"ShopVira Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="svToggleWishlist(${p.id})">♡</button><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`<div class="empty">कोई सामान नहीं मिला।</div>`}
 function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
 function updateCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function cartTotal(){return Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id==id)?.price||0)*n,0)}
