@@ -84,15 +84,32 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <div class="panel" id="checkoutPanel"></div>
 </section>
 <section id="seller" class="hide">
-<div class="sectionhead"><h2>दुकानदार पैनल</h2><span class="pill">कमीशन 5%</span></div>
-<div class="panel"><h3 style="margin-top:0">नया प्रोडक्ट जोड़ें</h3><div class="formgrid">
-<div><label>प्रोडक्ट का नाम</label><input id="pname" placeholder="जैसे सरसों तेल 1 लीटर"></div>
-<div><label>कैटेगरी</label><select id="pcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
-<div><label>कीमत (₹)</label><input id="pprice" type="number" min="1" placeholder="100"></div>
-<div><label>दुकान / Seller का नाम</label><input id="pseller" placeholder="आपकी दुकान"></div>
-<div><label>इमोजी / आइकन</label><input id="pemoji" placeholder="🛍️" maxlength="4"></div>
-</div><button style="margin-top:14px" onclick="addProduct()">प्रोडक्ट जोड़ें</button><p class="muted">यह डेमो प्रोडक्ट इसी ब्राउज़र में सेव होगा।</p></div>
-<div class="sectionhead"><h2>आपके प्रोडक्ट</h2></div><div class="panel" id="sellerProducts"></div>
+<div class="sectionhead"><h2>Seller Centre</h2><span class="pill">कमीशन 5%</span></div>
+<div class="panel" id="sellerAccountPanel">
+  <h3 style="margin-top:0">ShopVira Seller बनें</h3>
+  <p class="muted">दुकान की जानकारी भेजें। Admin जाँच के बाद Seller account approve करेगा। Approval से पहले product publish नहीं होगा।</p>
+  <div class="formgrid">
+    <div><label>दुकान का नाम</label><input id="sellerShopName" placeholder="जैसे Maa Kirana Store"></div>
+    <div><label>मालिक का नाम</label><input id="sellerOwnerName" placeholder="आपका पूरा नाम"></div>
+    <div><label>मोबाइल नंबर</label><input id="sellerPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल"></div>
+    <div><label>शहर / जिला</label><input id="sellerCity" placeholder="जैसे Patna"></div>
+    <div style="grid-column:1/-1"><label>दुकान का पता</label><textarea id="sellerAddress" rows="2" placeholder="पूरा दुकान पता"></textarea></div>
+  </div>
+  <button style="margin-top:12px" onclick="submitSellerApplication()">Seller आवेदन भेजें</button>
+  <p id="sellerApplicationMessage" class="muted"></p>
+</div>
+<div class="panel hide" id="sellerProductPanel">
+  <h3 style="margin-top:0">नया Product प्रकाशित करें</h3>
+  <div class="formgrid">
+    <div><label>Product का नाम</label><input id="pname" placeholder="जैसे सरसों तेल 1 लीटर"></div>
+    <div><label>Category</label><select id="pcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
+    <div><label>कीमत (₹)</label><input id="pprice" type="number" min="1" placeholder="100"></div>
+    <div><label>Stock quantity</label><input id="pstock" type="number" min="0" placeholder="10"></div>
+    <div><label>Product emoji</label><input id="pemoji" placeholder="🛍️" maxlength="4"></div>
+  </div>
+  <button style="margin-top:14px" onclick="addProduct()">Product प्रकाशित करें</button>
+</div>
+<div class="sectionhead"><h2>आपके प्रकाशित Products</h2></div><div class="panel" id="sellerProducts"></div>
 </section>
 <section id="admin" class="hide">
 <div class="admin-shell">
@@ -103,6 +120,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
     <button class="admin-link" onclick="adminView('orders',this)">▤ <span>Orders</span><i id="adminOrderBadge">0</i></button>
     <button class="admin-link" onclick="adminView('products',this)">◇ <span>Products</span></button>
     <button class="admin-link" onclick="adminView('customers',this)">♙ <span>Customers</span></button>
+    <button class="admin-link" onclick="adminView('sellers',this)">♧ <span>Seller approvals</span></button>
     <div class="admin-side-bottom"><span class="admin-avatar">A</span><div><b>Administrator</b><small>ShopVira workspace</small></div></div>
   </aside>
   <div class="admin-main">
@@ -241,8 +259,83 @@ async function placeOrder() {
   }
 }
 
-function addProduct(){let name=document.getElementById("pname").value.trim(),price=Number(document.getElementById("pprice").value),seller=document.getElementById("pseller").value.trim()||"ShopVira Seller",cat=document.getElementById("pcat").value,emoji=document.getElementById("pemoji").value.trim()||"🛍️";if(!name||price<=0){alert("प्रोडक्ट का नाम और सही कीमत भरें।");return}products.unshift({id:Date.now(),name,cat,price,seller,emoji});save();["pname","pprice","pseller","pemoji"].forEach(id=>document.getElementById(id).value="");renderSeller();renderProducts();alert("प्रोडक्ट जोड़ दिया गया।")}
-function renderSeller(){let own=products.filter(p=>p.id>1000000000000);document.getElementById("sellerProducts").innerHTML=products.map(p=>`<div class="cartline"><span style="font-size:25px">${p.emoji||"🛍️"}</span><div class="grow"><b>${esc(p.name)}</b><div class="muted">${esc(p.seller)} • ${p.cat}</div></div><b>${money(p.price)}</b></div>`).join("")||"अभी कोई प्रोडक्ट नहीं है।"}
+async function addProduct(){
+  const user=window.auth&&window.auth.currentUser;
+  if(!user){alert("पहले Login करें।");showTab("auth");return;}
+  const profile=await window.db.collection("users").doc(user.uid).get();
+  if(!profile.exists||profile.data().role!=="seller"){alert("Product प्रकाशित करने के लिए Admin से Seller approval जरूरी है।");return;}
+  const name=document.getElementById("pname").value.trim();
+  const price=Number(document.getElementById("pprice").value);
+  const stock=Math.max(0,Math.floor(Number(document.getElementById("pstock").value)||0));
+  const cat=document.getElementById("pcat").value;
+  const emoji=document.getElementById("pemoji").value.trim()||"🛍️";
+  if(!name||!Number.isFinite(price)||price<=0){alert("Product का नाम और सही कीमत भरें।");return;}
+  const product={id:Date.now(),name,cat,price,stock,seller:profile.data().shopName||profile.data().name||"ShopVira Seller",sellerUid:user.uid,emoji,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  try{
+    await window.db.collection("products").doc(String(product.id)).set(product);
+    products.unshift(product);save();renderProducts();renderSeller();
+    ["pname","pprice","pstock","pemoji"].forEach(id=>document.getElementById(id).value="");
+    alert("Product सभी ग्राहकों के लिए प्रकाशित हो गया।");
+  }catch(error){alert("Product प्रकाशित नहीं हुआ: "+error.message);}
+}
+async function renderSeller(){
+  const user=window.auth&&window.auth.currentUser;
+  const applicationPanel=document.getElementById("sellerAccountPanel");
+  const productPanel=document.getElementById("sellerProductPanel");
+  const list=document.getElementById("sellerProducts");
+  if(!user){
+    applicationPanel.classList.remove("hide");productPanel.classList.add("hide");
+    list.innerHTML='<div class="empty">Seller आवेदन करने के लिए पहले Login करें।</div>';return;
+  }
+  try{
+    const profileDoc=await window.db.collection("users").doc(user.uid).get();
+    const profile=profileDoc.exists?profileDoc.data():{};
+    if(profile.role==="seller"){
+      applicationPanel.classList.add("hide");productPanel.classList.remove("hide");
+      const snap=await window.db.collection("products").where("sellerUid","==",user.uid).get();
+      const mine=snap.docs.map(d=>({...d.data(),id:Number(d.id)}));
+      list.innerHTML=mine.map(p=>`<div class="cartline"><span style="font-size:25px">${esc(p.emoji||"🛍️")}</span><div class="grow"><b>${esc(p.name)}</b><div class="muted">${esc(p.cat)} · Stock: ${Number(p.stock||0)}</div></div><b>${money(p.price)}</b><button class="smallbtn" onclick="deleteSellerProduct('${String(p.id)}')">हटाएँ</button></div>`).join("")||'<div class="empty">अभी आपने कोई Product प्रकाशित नहीं किया है।</div>';
+      document.getElementById("sellerApplicationMessage").textContent="आपका Seller account approved है।";
+      return;
+    }
+    productPanel.classList.add("hide");applicationPanel.classList.remove("hide");
+    const app=await window.db.collection("sellerApplications").doc(user.uid).get();
+    if(app.exists){
+      const status=app.data().status||"pending";
+      document.getElementById("sellerApplicationMessage").textContent=status==="pending"?"आपका आवेदन Admin की जाँच में है।":status==="rejected"?"आपका आवेदन स्वीकार नहीं हुआ। जानकारी सुधारकर Admin से संपर्क करें।":"आवेदन स्थिति: "+status;
+      document.querySelector('#sellerAccountPanel button').disabled=status==="pending";
+    }else{
+      document.getElementById("sellerApplicationMessage").textContent="अभी कोई Seller आवेदन नहीं भेजा गया है।";
+      document.querySelector('#sellerAccountPanel button').disabled=false;
+    }
+  }catch(error){list.innerHTML='<div class="empty">Seller जानकारी लोड नहीं हुई: '+esc(error.message)+'</div>';}
+}
+async function submitSellerApplication(){
+  const user=window.auth&&window.auth.currentUser;
+  if(!user){alert("पहले Login करें।");showTab("auth");return;}
+  const shopName=document.getElementById("sellerShopName").value.trim();
+  const ownerName=document.getElementById("sellerOwnerName").value.trim();
+  const phone=document.getElementById("sellerPhone").value.trim();
+  const city=document.getElementById("sellerCity").value.trim();
+  const address=document.getElementById("sellerAddress").value.trim();
+  if(!shopName||!ownerName||!/^[0-9]{10}$/.test(phone)||!city||!address){alert("सभी जानकारी सही-सही भरें।");return;}
+  try{
+    const ref=window.db.collection("sellerApplications").doc(user.uid);
+    const existing=await ref.get();
+    if(existing.exists&&existing.data().status==="pending"){alert("आपका आवेदन पहले से Admin की जाँच में है।");return;}
+    await ref.set({uid:user.uid,email:user.email,shopName,ownerName,phone,city,address,status:"pending",submittedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    document.getElementById("sellerApplicationMessage").textContent="आवेदन भेज दिया गया। Admin approval के बाद आप products जोड़ सकेंगे।";
+    document.querySelector('#sellerAccountPanel button').disabled=true;
+  }catch(error){alert("आवेदन भेजा नहीं जा सका: "+error.message+"। Firestore rules अपडेट जरूरी हो सकते हैं।");}
+}
+async function deleteSellerProduct(id){
+  const user=window.auth&&window.auth.currentUser;
+  if(!user||!confirm("क्या यह Product हटाना है?"))return;
+  try{
+    await window.db.collection("products").doc(String(id)).delete();
+    products=products.filter(p=>String(p.id)!==String(id));save();renderProducts();renderSeller();
+  }catch(error){alert("Product हटाया नहीं गया: "+error.message);}
+}
 async function renderAdmin() {
   const box = document.getElementById("adminOrders");
   box.innerHTML = '<div class="empty">Firebase से ऑर्डर लोड हो रहे हैं...</div>';
@@ -412,11 +505,37 @@ function filterAdminCustomers(){
 function adminView(view,button){
   document.querySelectorAll(".admin-link").forEach(el=>el.classList.remove("selected"));
   if(button) button.classList.add("selected");
-  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management"};
+  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management",sellers:"Seller approvals"};
   document.getElementById("adminPageTitle").textContent=titles[view]||titles.overview;
   if(view==="products"){renderAdminProducts();}
   else if(view==="customers"){renderAdminCustomers();}
+  else if(view==="sellers"){renderAdminSellerApplications();}
   else{renderAdmin();}
+}
+async function renderAdminSellerApplications(){
+  const box=document.getElementById("adminOrders");
+  box.innerHTML='<div class="empty">Seller applications लोड हो रहे हैं...</div>';
+  if(!await isShopViraAdmin()){box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है।</div>';return;}
+  try{
+    const snap=await window.db.collection("sellerApplications").get();
+    const apps=snap.docs.map(d=>({...d.data(),applicationId:d.id}));
+    box.innerHTML='<div class="admin-card-head"><div><h3>Seller applications</h3><p>दुकानदारों के आवेदन जाँचें और approve/reject करें</p></div><b>'+apps.filter(a=>a.status==="pending").length+' Pending</b></div>'+
+      (apps.map(a=>`<div class="orderline"><div class="grow"><b>${esc(a.shopName||"Shop")}</b><div class="muted">${esc(a.ownerName||"")} · ${esc(a.phone||"")}</div><div class="muted">${esc(a.email||"")} · ${esc(a.city||"")}</div><div class="muted">${esc(a.address||"")}</div><span class="pill">${esc(a.status||"pending")}</span></div><div style="display:flex;flex-direction:column;gap:6px"><button class="smallbtn" onclick="reviewSellerApplication('${a.applicationId}','approved')">Approve</button><button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="reviewSellerApplication('${a.applicationId}','rejected')">Reject</button></div></div>`).join("")||'<div class="empty">अभी कोई Seller application नहीं है।</div>');
+  }catch(error){box.innerHTML='<div class="empty">Applications लोड नहीं हुईं: '+esc(error.message)+'</div>';}
+}
+async function reviewSellerApplication(uid,status){
+  if(!await isShopViraAdmin()){alert("केवल Admin आवेदन approve कर सकता है।");return;}
+  const appRef=window.db.collection("sellerApplications").doc(uid);
+  const app=await appRef.get();
+  if(!app.exists){alert("आवेदन नहीं मिला।");return;}
+  try{
+    if(status==="approved"){
+      await window.db.collection("users").doc(uid).set({role:"seller",shopName:app.data().shopName,sellerApprovedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    }
+    await appRef.update({status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:window.auth.currentUser.uid});
+    await renderAdminSellerApplications();
+    alert(status==="approved"?"Seller account approve हो गया।":"Seller application reject कर दिया गया।");
+  }catch(error){alert("Application update नहीं हुआ: "+error.message);}
 }
 async function updateStatus(id, status) {
   try {
@@ -513,16 +632,15 @@ function logoutUser(){
 window.auth.onAuthStateChanged(async (user)=>{
   let info=document.getElementById("userInfo");
   let logout=document.getElementById("logoutBtn");
-
   if(user){
     let doc=await window.db.collection("users").doc(user.uid).get();
     let role=doc.exists ? doc.data().role : "customer";
     info.textContent="नमस्ते, "+user.email+" ("+role+")";
     logout.classList.remove("hide");
   }else{
-    info.textContent="";
-    logout.classList.add("hide");
+    info.textContent="";logout.classList.add("hide");
   }
+  if(!document.getElementById("seller").classList.contains("hide"))renderSeller();
 });
 </script>
 </body></html>
