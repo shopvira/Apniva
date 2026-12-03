@@ -58,12 +58,12 @@
  async function renderCustomerOrders(){
   const box=document.getElementById("customerOrders"),user=auth.currentUser;
   if(!box)return;
-  if(!user){box.innerHTML='<div class="empty">अपने Orders देखने के लिए Login करें। <button onclick="showTab(\\'auth\\')">Login</button></div>';return;}
+  if(!user){box.innerHTML='<div class="empty">अपने Orders देखने के लिए Login करें। <button onclick="showTab(\'auth\')">Login</button></div>';return;}
   box.innerHTML='<div class="muted">आपके Orders लोड हो रहे हैं...</div>';
   try{
    const q=await db.collection("orders").where("uid","==",user.uid).get();
    const docs=q.docs.map(d=>({...d.data(),_docId:d.id})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-   box.innerHTML=docs.map(o=>'<div class="orderline"><div class="grow"><b>'+escText(o.id||o._docId)+'</b><div class="muted">'+escText(o.date||"")+' · '+escText(o.status||"नया ऑर्डर")+'</div><div class="muted">'+(o.items||[]).map(i=>escText(i.name)+' × '+i.qty).join(", ")+'</div><b>'+money(o.total||0)+'</b><div class="muted">Return: '+escText(o.returnStatus||"नहीं")+'</div></div>'+(["पूरा हुआ","डिलीवरी में","पैक किया","स्वीकार किया","नया ऑर्डर"].includes(o.status)&&!["requested","approved"].includes(o.returnStatus)?'<button class="smallbtn" onclick="customerRequestReturn(\\''+o._docId+'\\')">Return माँगें</button>':"")+'</div>').join("")||'<div class="empty">अभी कोई Order नहीं है।</div>';
+   box.innerHTML=docs.map(o=>'<div class="orderline"><div class="grow"><b>'+escText(o.id||o._docId)+'</b><div class="muted">'+escText(o.date||"")+' · '+escText(o.status||"नया ऑर्डर")+'</div><div class="muted">'+(o.items||[]).map(i=>escText(i.name)+' × '+i.qty).join(", ")+'</div><b>'+money(o.total||0)+'</b><div class="muted">Return: '+escText(o.returnStatus||"नहीं")+'</div></div>'+(["पूरा हुआ","डिलीवरी में","पैक किया","स्वीकार किया","नया ऑर्डर"].includes(o.status)&&!["requested","approved"].includes(o.returnStatus)?'<button class="smallbtn" onclick="customerRequestReturn(\''+o._docId+'\')">Return माँगें</button>':"")+'</div>').join("")||'<div class="empty">अभी कोई Order नहीं है।</div>';
   }catch(e){box.innerHTML='<div class="empty">Orders लोड नहीं हुए: '+escText(e.message)+'</div>';}
  }
  window.renderCustomerOrders=renderCustomerOrders;
