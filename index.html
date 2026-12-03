@@ -347,15 +347,68 @@ async function deleteAdminProduct(id){
     alert("Product Firebase से हट गया। अब सभी ग्राहकों की सूची से भी हटेगा।");
   }catch(error){alert("Product हटाया नहीं गया: "+error.message+"। Firestore Rules जाँचें।");}
 }
+async function renderAdminCustomers(){
+  const box=document.getElementById("adminOrders");
+  box.innerHTML='<div class="empty">Customers लोड हो रहे हैं...</div>';
+  if(!await isShopViraAdmin()){
+    box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है। पहले Admin Login करें।</div>';
+    return;
+  }
+  try{
+    const snapshot=await window.db.collection("users").get();
+    const customers=snapshot.docs
+      .map(doc=>({uid:doc.id,...doc.data()}))
+      .filter(user=>user.role!=="admin")
+      .sort((a,b)=>String(a.name||a.email||"").localeCompare(String(b.name||b.email||"")));
+    const rows=customers.map(user=>`
+      <div class="orderline">
+        <div class="grow">
+          <b>${esc(user.name||"ShopVira Customer")}</b>
+          <div class="muted">${esc(user.email||"ईमेल उपलब्ध नहीं")} · Customer</div>
+          <div class="muted">Customer ID: ${esc(user.uid.slice(0,12))}…</div>
+        </div>
+        <span class="pill">Registered</span>
+      </div>`).join("");
+    box.innerHTML=`
+      <div class="admin-card-head">
+        <div><h3>Customer directory</h3><p>Firebase में registered customer profiles</p></div>
+        <b>${customers.length} Customers</b>
+      </div>
+      <div style="margin:10px 0 14px">
+        <input id="customerSearch" placeholder="नाम या ईमेल से ग्राहक खोजें…" oninput="filterAdminCustomers()" />
+      </div>
+      <div id="customerRows">${rows||'<div class="empty">अभी कोई customer profile नहीं मिली।</div>'}</div>
+      <p class="admin-note">यह सूची Firebase के customer profiles दिखाती है। किसी ग्राहक का Login account हटाना या suspend करना अभी इस पैनल से उपलब्ध नहीं है।</p>`;
+    window.shopViraCustomers=customers;
+  }catch(error){
+    console.error(error);
+    box.innerHTML='<div class="empty">Customers लोड नहीं हुए: '+esc(error.message)+'</div>';
+  }
+}
+function filterAdminCustomers(){
+  const term=(document.getElementById("customerSearch")?.value||"").trim().toLowerCase();
+  const customers=window.shopViraCustomers||[];
+  const rows=customers.filter(user=>
+    String(user.name||"").toLowerCase().includes(term)||
+    String(user.email||"").toLowerCase().includes(term)
+  );
+  document.getElementById("customerRows").innerHTML=rows.map(user=>`
+    <div class="orderline">
+      <div class="grow">
+        <b>${esc(user.name||"ShopVira Customer")}</b>
+        <div class="muted">${esc(user.email||"ईमेल उपलब्ध नहीं")} · Customer</div>
+        <div class="muted">Customer ID: ${esc(user.uid.slice(0,12))}…</div>
+      </div>
+      <span class="pill">Registered</span>
+    </div>`).join("")||'<div class="empty">इस खोज से कोई ग्राहक नहीं मिला।</div>';
+}
 function adminView(view,button){
   document.querySelectorAll(".admin-link").forEach(el=>el.classList.remove("selected"));
   if(button) button.classList.add("selected");
-  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customers"};
+  const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customer management"};
   document.getElementById("adminPageTitle").textContent=titles[view]||titles.overview;
   if(view==="products"){renderAdminProducts();}
-  else if(view==="customers"){
-    document.getElementById("adminOrders").innerHTML='<div class="empty">Customer accounts Firebase के users collection में हैं। सुरक्षित customer listing के लिए admin-only backend query configure करनी होगी।</div>';
-  }else if(view==="orders"){renderAdmin();}
+  else if(view==="customers"){renderAdminCustomers();}
   else{renderAdmin();}
 }
 async function updateStatus(id, status) {
