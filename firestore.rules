@@ -57,9 +57,45 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Customers create their own orders; admins manage all orders.
-    match /orders/{orderId} {
+    // Public store configuration and catalogue taxonomy.
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /coupons/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /banners/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Reviews can be submitted by signed-in customers; moderation is admin-only.
+    match /reviews/{reviewId} {
+      allow read: if true;
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // Returns and financial records are restricted to admins.
+    match /returns/{returnId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+    match /payments/{paymentId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // Customers create their own orders; blocked customers cannot place orders.
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('blocked', false) != true);
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update: if isAdmin();
       allow delete: if isAdmin();
