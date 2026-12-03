@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5b35d5">
+<title>ShopVira — Everyday Shopping</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--brand:#5b35d5;--brand2:#4021aa;--ink:#171526;--muted:#77758a;--bg:#f6f5fb;--card:#fff;--line:#eceaf3;--green:#168653}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,var(--brand),#8a55ed);color:white;padding:18px max(16px,calc((100% - 1120px)/2));position:sticky;top:0;z-index:5;box-shadow:0 3px 16px #21105b22}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}.logo{font-size:25px;font-weight:900;letter-spacing:-1px}.tag{font-size:12px;opacity:.85}.headright{display:flex;gap:8px;align-items:center}
+button,.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--brand);color:white}button.secondary{background:#f0edff;color:var(--brand)}button.white{background:white;color:var(--brand)}button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1120px;margin:auto;padding:18px 16px 90px}.hero{background:linear-gradient(120deg,#21144f,#5633bf 65%,#9569ec);color:white;border-radius:22px;padding:24px;margin:8px 0 18px;display:flex;justify-content:space-between;gap:18px;align-items:center;overflow:hidden}.hero h1{font-size:clamp(24px,5vw,38px);margin:0 0 8px}.hero p{margin:0;color:#e9e2ff}.hero .emoji{font-size:66px}
+.nav{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}.nav button{white-space:nowrap;background:white;color:#5b35d5;border:1px solid var(--line)}.nav button.active{background:var(--brand);color:white}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0 12px}.sectionhead h2{font-size:20px;margin:0}.muted{color:var(--muted);font-size:13px}
+.searchrow{display:flex;gap:9px;margin:12px 0}.searchrow input{flex:1}
+input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-radius:11px;background:white;font:inherit;color:var(--ink);min-width:0}label{font-size:13px;font-weight:700;display:block;margin:10px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.product{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}.product .pic{height:130px;background:#f0edff;display:grid;place-items:center;font-size:54px}.product .info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}.product h3{font-size:15px;margin:0}.price{font-size:18px;font-weight:900}.old{font-size:12px;color:#999;text-decoration:line-through;margin-left:5px}.product .info button{margin-top:auto;width:100%}
+.chips{display:flex;gap:8px;overflow:auto;padding:4px 0 10px}.chip{border:1px solid var(--line);background:white;color:#514b69;border-radius:999px;padding:8px 13px;white-space:nowrap}.chip.active{background:#eee9ff;color:var(--brand);border-color:#cfc3ff}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.row{display:flex;gap:12px;align-items:center}.between{justify-content:space-between}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f6f3ff;padding:14px;border-radius:13px}.stat b{display:block;font-size:22px;color:var(--brand)}.cartline,.orderline{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.cartline:last-child,.orderline:last-child{border:0}.grow{flex:1;min-width:0}.smallbtn{padding:6px 10px;border-radius:8px}.pill{display:inline-block;background:#e9f7ef;color:var(--green);font-size:11px;padding:4px 8px;border-radius:20px;font-weight:800}
+.empty{text-align:center;padding:35px 12px;color:var(--muted)}.hide{display:none!important}.footer{text-align:center;color:#999;font-size:12px;padding:22px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .emoji{font-size:48px}.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.top{align-items:flex-start}.headright button{padding:9px 10px}}
+@media(max-width:380px){.grid{gap:8px}.product .pic{height:105px}.product .info{padding:9px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="logo">ShopVira <span style="font-size:11px;background:#ffffff30;padding:4px 7px;border-radius:7px;vertical-align:middle">BETA</span></div><div class="tag">Your Everyday Shopping Destination</div></div><div class="headright"><button class="white" onclick="showTab('cart')">🛒 Cart <span id="cartCount">0</span></button></div></div></header>
+<main>
+<section class="hero"><div><h1>हर दिन की खरीदारी,<br>अब एक ही जगह!</h1><p>किराना • घर का सामान • फैशन • इलेक्ट्रॉनिक्स</p><p style="margin-top:14px"><span class="pill">आसान खरीदारी</span></p></div><div class="emoji">🛍️</div></section>
+<div class="nav">
+<button id="nav-home" class="active" onclick="showTab('home')">🏠 ग्राहक</button>
+<button id="nav-cart" onclick="showTab('cart')">🛒 कार्ट</button>
+<button id="nav-seller" onclick="showTab('seller')">🏪 Seller Panel</button>
+<button id="nav-admin" onclick="showTab('admin')">⚙️ Admin</button>
+</div>
+<section id="home">
+<div class="searchrow"><input id="search" placeholder="सामान खोजें..." oninput="renderProducts()"><button onclick="document.getElementById('search').value='';renderProducts()">रीसेट</button></div>
+<div class="chips" id="categories"></div>
+<div class="sectionhead"><h2>आपके लिए सामान</h2><span class="muted" id="productCount"></span></div>
+<div class="grid" id="products"></div>
+</section>
+<section id="cart" class="hide">
+<div class="sectionhead"><h2>आपका कार्ट</h2><span class="muted">ऑर्डर की समीक्षा करें</span></div>
+<div class="panel" id="cartItems"></div>
+<div class="panel" id="checkoutPanel"></div>
+</section>
+<section id="seller" class="hide">
+<div class="sectionhead"><h2>दुकानदार पैनल</h2><span class="pill">कमीशन 5%</span></div>
+<div class="panel"><h3 style="margin-top:0">नया प्रोडक्ट जोड़ें</h3><div class="formgrid">
+<div><label>प्रोडक्ट का नाम</label><input id="pname" placeholder="जैसे सरसों तेल 1 लीटर"></div>
+<div><label>कैटेगरी</label><select id="pcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
+<div><label>कीमत (₹)</label><input id="pprice" type="number" min="1" placeholder="100"></div>
+<div><label>दुकान / Seller का नाम</label><input id="pseller" placeholder="आपकी दुकान"></div>
+<div><label>इमोजी / आइकन</label><input id="pemoji" placeholder="🛍️" maxlength="4"></div>
+</div><button style="margin-top:14px" onclick="addProduct()">प्रोडक्ट जोड़ें</button><p class="muted">यह डेमो प्रोडक्ट इसी ब्राउज़र में सेव होगा।</p></div>
+<div class="sectionhead"><h2>आपके प्रोडक्ट</h2></div><div class="panel" id="sellerProducts"></div>
+</section>
+<section id="admin" class="hide">
+<div class="sectionhead"><h2>Admin Dashboard</h2><span class="pill">Demo Admin</span></div>
+<div class="stats"><div class="stat"><span class="muted">कुल प्रोडक्ट</span><b id="statProducts">0</b></div><div class="stat"><span class="muted">कुल ऑर्डर</span><b id="statOrders">0</b></div><div class="stat"><span class="muted">कमीशन (5%)</span><b id="statCommission">₹0</b></div></div>
+<div class="panel"><h3>ऑर्डर मैनेजमेंट</h3><div id="adminOrders"></div></div>
+<div class="panel"><h3>महत्वपूर्ण सेटिंग</h3><p>दुकानदार कमीशन: <b>5%</b> • भुगतान: Cash on Delivery (डेमो) • डिलीवरी चार्ज: ₹0 (अभी तय नहीं)</p><p class="muted">असली भुगतान, लॉगिन, सर्वर और ऑर्डर नोटिफिकेशन जोड़ने के लिए backend और payment gateway की जरूरत होगी।</p><button class="secondary" onclick="resetDemo()">डेमो डेटा रीसेट करें</button></div>
+</section>
+<div class="footer">© <span id="year"></span> ShopVira • Demo Marketplace</div>
+</main>
+<script>
+const starter=[
+{id:1,name:"आटा 5 किलो",cat:"किराना",price:220,emoji:"🌾",seller:"ShopVira Store"},
+{id:2,name:"चावल 5 किलो",cat:"किराना",price:340,emoji:"🍚",seller:"ShopVira Store"},
+{id:3,name:"सरसों तेल 1 लीटर",cat:"किराना",price:155,emoji:"🫙",seller:"Fresh Mart"},
+{id:4,name:"अरहर दाल 1 किलो",cat:"किराना",price:145,emoji:"🫘",seller:"Fresh Mart"},
+{id:5,name:"टमाटर 1 किलो",cat:"फल और सब्जियाँ",price:30,emoji:"🍅",seller:"सब्जी बाजार"},
+{id:6,name:"आलू 1 किलो",cat:"फल और सब्जियाँ",price:25,emoji:"🥔",seller:"सब्जी बाजार"},
+{id:7,name:"नहाने का साबुन",cat:"पर्सनल केयर",price:38,emoji:"🧼",seller:"Daily Needs"},
+{id:8,name:"डिटर्जेंट पाउडर",cat:"घरेलू सामान",price:95,emoji:"🫧",seller:"Daily Needs"},
+{id:9,name:"स्टील प्लेट सेट",cat:"किचन सामान",price:299,emoji:"🍽️",seller:"Home Choice"},
+{id:10,name:"कॉपी और पेन सेट",cat:"स्टेशनरी",price:85,emoji:"📚",seller:"Book Corner"},
+{id:11,name:"कॉटन टी-शर्ट",cat:"कपड़े और फैशन",price:249,emoji:"👕",seller:"Style Hub"},
+{id:12,name:"मोबाइल चार्जर",cat:"इलेक्ट्रॉनिक्स",price:199,emoji:"🔌",seller:"Tech Point"}
+];
+let products=JSON.parse(localStorage.getItem("sv_products")||"null")||starter;
+let cart=JSON.parse(localStorage.getItem("sv_cart")||"{}");
+let orders=JSON.parse(localStorage.getItem("sv_orders")||"[]");
+let activeCat="सभी";
+const cats=["सभी","किराना","फल और सब्जियाँ","घरेलू सामान","पर्सनल केयर","कपड़े और फैशन","किचन सामान","इलेक्ट्रॉनिक्स","स्टेशनरी"];
+function save(){localStorage.setItem("sv_products",JSON.stringify(products));localStorage.setItem("sv_cart",JSON.stringify(cart));localStorage.setItem("sv_orders",JSON.stringify(orders));}
+function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
+function showTab(t){["home","cart","seller","admin"].forEach(x=>{document.getElementById(x).classList.toggle("hide",x!==t);document.getElementById("nav-"+x).classList.toggle("active",x===t)});if(t==="cart")renderCart();if(t==="seller")renderSeller();if(t==="admin")renderAdmin();window.scrollTo({top:0,behavior:"smooth"})}
+function renderCats(){document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="activeCat=${JSON.stringify(c)};renderCats();renderProducts()">${c}</button>`).join("")}
+function renderProducts(){let q=(document.getElementById("search").value||"").toLowerCase();let list=products.filter(p=>(activeCat==="सभी"||p.cat===activeCat)&&(p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)));document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${p.cat}</span><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"ShopVira Seller")}</span><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></article>`).join(""):`<div class="empty">कोई सामान नहीं मिला।</div>`}
+function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
+function updateCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function cartTotal(){return Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id==id)?.price||0)*n,0)}
+function renderCart(){let entries=Object.entries(cart).filter(([id,n])=>n>0&&products.some(p=>p.id==id));let box=document.getElementById("cartItems");box.innerHTML=entries.length?entries.map(([id,n])=>{let p=products.find(x=>x.id==id);return `<div class="cartline"><div style="font-size:28px">${p.emoji||"🛍️"}</div><div class="grow"><b>${esc(p.name)}</b><div class="muted">${money(p.price)} × ${n}</div></div><button class="secondary smallbtn" onclick="changeQty(${id},-1)">−</button><b>${n}</b><button class="secondary smallbtn" onclick="changeQty(${id},1)">+</button></div>`}).join(""):`<div class="empty">आपका कार्ट खाली है।</div>`;let total=cartTotal();document.getElementById("checkoutPanel").innerHTML=entries.length?`<div class="row between"><span>सामान का कुल मूल्य</span><b>${money(total)}</b></div><div class="row between" style="margin-top:8px"><span>डिलीवरी चार्ज</span><b>अभी तय नहीं</b></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>आपका नाम</label><input id="cname" placeholder="पूरा नाम"><label>मोबाइल नंबर</label><input id="cphone" type="tel" placeholder="10 अंकों का नंबर" maxlength="10"><label>पूरा डिलीवरी पता</label><textarea id="caddress" rows="3" placeholder="गाँव, मोहल्ला, पोस्ट, जिला, पिन कोड"></textarea><label>भुगतान का तरीका</label><select id="cpay"><option>Cash on Delivery</option><option>UPI (अभी डेमो)</option></select><button style="width:100%;margin-top:14px" onclick="placeOrder()">ऑर्डर करें • ${money(total)}</button><p class="muted">यह केवल डेमो ऑर्डर है; असली ऑर्डर सर्वर पर नहीं जाएगा।</p>`:`<div class="muted">खरीदारी शुरू करने के लिए सामान कार्ट में डालें।</div>`}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];save();updateCount();renderCart()}
+function placeOrder(){let name=document.getElementById("cname").value.trim(),phone=document.getElementById("cphone").value.trim(),address=document.getElementById("caddress").value.trim();if(!name||!/^[0-9]{10}$/.test(phone)||!address){alert("कृपया नाम, सही 10 अंकों का मोबाइल नंबर और पूरा पता भरें।");return}let items=Object.entries(cart).map(([id,qty])=>{let p=products.find(x=>x.id==id);return p?{name:p.name,price:p.price,qty,seller:p.seller}:null}).filter(Boolean);let total=items.reduce((s,x)=>s+x.price*x.qty,0);orders.unshift({id:"SV"+Date.now().toString().slice(-7),name,phone,address,payment:document.getElementById("cpay").value,items,total,commission:Math.round(total*.05*100)/100,status:"नया ऑर्डर",date:new Date().toLocaleString("hi-IN")});cart={};save();updateCount();renderCart();alert("डेमो ऑर्डर बन गया! ऑर्डर ID: "+orders[0].id);showTab("admin")}
+function addProduct(){let name=document.getElementById("pname").value.trim(),price=Number(document.getElementById("pprice").value),seller=document.getElementById("pseller").value.trim()||"ShopVira Seller",cat=document.getElementById("pcat").value,emoji=document.getElementById("pemoji").value.trim()||"🛍️";if(!name||price<=0){alert("प्रोडक्ट का नाम और सही कीमत भरें।");return}products.unshift({id:Date.now(),name,cat,price,seller,emoji});save();["pname","pprice","pseller","pemoji"].forEach(id=>document.getElementById(id).value="");renderSeller();renderProducts();alert("प्रोडक्ट जोड़ दिया गया।")}
+function renderSeller(){let own=products.filter(p=>p.id>1000000000000);document.getElementById("sellerProducts").innerHTML=products.map(p=>`<div class="cartline"><span style="font-size:25px">${p.emoji||"🛍️"}</span><div class="grow"><b>${esc(p.name)}</b><div class="muted">${esc(p.seller)} • ${p.cat}</div></div><b>${money(p.price)}</b></div>`).join("")||"अभी कोई प्रोडक्ट नहीं है।"}
+function renderAdmin(){document.getElementById("statProducts").textContent=products.length;document.getElementById("statOrders").textContent=orders.length;document.getElementById("statCommission").textContent=money(orders.reduce((s,o)=>s+o.commission,0));document.getElementById("adminOrders").innerHTML=orders.length?orders.map(o=>`<div class="orderline"><div class="grow"><b>${o.id} • ${esc(o.name)}</b><div class="muted">${o.date} • ${esc(o.phone)} • ${esc(o.payment)}</div><div class="muted">${esc(o.address)}</div><div class="muted">${o.items.map(i=>esc(i.name)+" × "+i.qty).join(", ")}</div></div><div style="text-align:right"><b>${money(o.total)}</b><div class="pill">5%: ${money(o.commission)}</div><select style="margin-top:7px;max-width:130px" onchange="updateStatus('${o.id}',this.value)"><option ${o.status==="नया ऑर्डर"?"selected":""}>नया ऑर्डर</option><option ${o.status==="स्वीकार किया"?"selected":""}>स्वीकार किया</option><option ${o.status==="डिलीवरी में"?"selected":""}>डिलीवरी में</option><option ${o.status==="पूरा हुआ"?"selected":""}>पूरा हुआ</option><option ${o.status==="रद्द"?"selected":""}>रद्द</option></select></div></div>`).join(""):`<div class="empty">अभी कोई ऑर्डर नहीं आया है।</div>`}
+function updateStatus(id,status){let o=orders.find(x=>x.id===id);if(o){o.status=status;save();renderAdmin()}}
+function resetDemo(){if(confirm("क्या आप सभी डेमो बदलाव हटाना चाहते हैं?")){products=starter;cart={};orders=[];save();updateCount();renderProducts();renderAdmin();renderSeller()}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("year").textContent=new Date().getFullYear();renderCats();renderProducts();updateCount();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body></html>

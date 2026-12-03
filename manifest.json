@@ -1,0 +1,10 @@
+{
+  "name": "ShopVira Online Shopping",
+  "short_name": "ShopVira",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f5fb",
+  "theme_color": "#5b35d5",
+  "description": "Everyday shopping marketplace demo",
+  "icons": []
+}
