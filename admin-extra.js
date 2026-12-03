@@ -1,0 +1,30 @@
+(function(){
+const defs={categories:["categories","name,parent"],coupons:["coupons","code,type,value,minOrder,expires"],returns:["returns","orderId,reason,amount"],payments:["payments","orderId,sellerUid,amount,type,status"],banners:["banners","title,subtitle,imageUrl,link,active"],reviews:["reviews",""],shipping:["settings","deliveryFee,freeAbove,deliveryEstimate,paymentModes"],staff:["users",""]};
+function e(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function admin(){let u=auth.currentUser;if(!u)return false;let d=await db.collection("users").doc(u.uid).get();return d.exists&&d.data().role==="admin";}
+window.adminView=async function(v,b){
+ document.querySelectorAll(".admin-link").forEach(x=>x.classList.remove("selected"));if(b)b.classList.add("selected");
+ let home=document.getElementById("adminAccess"),box=document.getElementById("adminExtra");
+ let titles={overview:"Dashboard overview",orders:"Orders",products:"Products",customers:"Customers",sellers:"Seller approvals",categories:"Categories",coupons:"Coupons & Offers",returns:"Returns & Refunds",payments:"Payments & Payouts",banners:"Homepage Banners",reviews:"Reviews",shipping:"Shipping",staff:"Admin & Staff",reports:"Reports"};
+ document.getElementById("adminPageTitle").textContent=titles[v]||"Dashboard";
+ home.classList.toggle("hide",v!=="overview");box.classList.toggle("hide",v==="overview");
+ if(v==="overview"){renderAdmin();return;}
+ if(!await admin()){box.innerHTML="<div class='admin-card empty'>Admin Login जरूरी है।</div>";return;}
+ if(["products","customers","sellers"].includes(v)){if(v==="products")renderAdminProducts();if(v==="customers")renderAdminCustomers();if(v==="sellers")renderAdminSellerApplications();return;}
+ if(v==="orders"){let q=await db.collection("orders").get();let a=q.docs.map(d=>({...d.data(),_id:d.id}));box.innerHTML="<div class='admin-card'><h3>सभी Orders ("+a.length+")</h3>"+a.map(o=>"<div class='orderline'><div class='grow'><b>"+e(o.id||o._id)+" · "+e(o.name)+"</b><div class='muted'>"+e(o.phone)+" · "+e(o.address)+"</div></div><div><b>₹"+Number(o.total||0)+"</b><select onchange=\"updateStatus('"+o._id+"',this.value)\">"+["नया ऑर्डर","स्वीकार किया","पैक किया","डिलीवरी में","पूरा हुआ","रद्द"].map(x=>"<option "+(o.status===x?"selected":"")+">"+x+"</option>").join("")+"</select></div></div>").join("")+"</div>";return;}
+ if(v==="reports"){let q=await db.collection("orders").get(),a=q.docs.map(d=>d.data()),total=a.reduce((n,o)=>n+Number(o.total||0),0),com=a.reduce((n,o)=>n+Number(o.commission||0),0);box.innerHTML="<div class='admin-card'><h3>Sales Reports</h3><div class='admin-metrics'><article class='admin-metric'><small>Orders</small><b>"+a.length+"</b></article><article class='admin-metric'><small>Sales</small><b>₹"+total+"</b></article><article class='admin-metric'><small>Commission</small><b>₹"+com+"</b></article></div><button onclick='adminExportOrders()'>Export Orders CSV</button></div>";return;}
+ let def=defs[v],col=def[0],keys=def[1]?def[1].split(",").filter(Boolean):[],docs=[];
+ if(v==="shipping"){let d=await db.collection("settings").doc("shipping").get();docs=d.exists?[{id:"shipping",...d.data()}]:[];}
+ else if(v==="staff"){let q=await db.collection("users").get();docs=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.role==="admin"||x.role==="staff");}
+ else{let q=await db.collection(col).get();docs=q.docs.map(d=>({id:d.id,...d.data()}));}
+ let form=keys.map(k=>"<label>"+e(k)+"</label><input id='mod_"+k+"' placeholder='"+e(k)+"'>").join("");
+ let rows=docs.map(d=>"<div class='orderline'><div class='grow'><b>"+e(d.title||d.name||d.code||d.orderId||d.email||d.id)+"</b><div class='muted'>"+e(JSON.stringify(d).slice(0,180))+"</div></div>"+(v==="shipping"?"":"<button class='smallbtn' onclick=\"adminDelete('"+v+"','"+d.id+"')\">Delete</button>")+"</div>").join("");
+ let extra=v==="staff"?"<div class='panel'><label>Registered user email to make Admin</label><input id='staffEmail'><button onclick='adminPromote()'>Add Admin</button></div>":"";
+ if(v==="reviews")extra="<p class='admin-note'>Customer reviews saved in Firestore appear here.</p>";
+ box.innerHTML="<div class='admin-card'><h3>"+titles[v]+"</h3>"+extra+(keys.length?"<div class='panel'><div class='formgrid'>"+form+"</div><button onclick=\"adminSave('"+v+"')\">Save</button></div>":"")+"<div class='panel'>"+(rows||"<div class='empty'>अभी कोई रिकॉर्ड नहीं है।</div>")+"</div></div>";
+};
+window.adminSave=async function(v){let d=defs[v],keys=d[1].split(",").filter(Boolean),data={createdAt:firebase.firestore.FieldValue.serverTimestamp()};keys.forEach(k=>data[k]=(document.getElementById("mod_"+k)||{}).value||"");if(v==="shipping")await db.collection("settings").doc("shipping").set(data,{merge:true});else await db.collection(d[0]).add(data);alert("Firebase में सेव हो गया।");adminView(v);};
+window.adminDelete=async function(v,id){if(!confirm("रिकॉर्ड हटाएँ?"))return;await db.collection(defs[v][0]).doc(id).delete();adminView(v);};
+window.adminPromote=async function(){let email=document.getElementById("staffEmail").value.trim(),q=await db.collection("users").where("email","==",email).limit(1).get();if(q.empty)return alert("Registered user नहीं मिला।");await q.docs[0].ref.update({role:"admin"});alert("Admin role दिया गया।");adminView("staff");};
+window.adminExportOrders=async function(){let q=await db.collection("orders").get(),rows=[["Order","Customer","Phone","Amount","Payment","Status"],...q.docs.map(d=>{let o=d.data();return[o.id||d.id,o.name,o.phone,o.total,o.payment,o.status]})],csv=rows.map(r=>r.map(x=>'"'+String(x||"").replace(/"/g,'""')+'"').join(",")).join("\\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="shopvira-orders.csv";a.click();URL.revokeObjectURL(a.href);};
+})();
