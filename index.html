@@ -417,12 +417,12 @@ async function renderAdminProducts(){
       <button style="margin-top:12px" onclick="addAdminProduct()">Product जोड़ें</button>
     </div>
     <div class="admin-card-head"><div><h3>मौजूदा Products</h3><p>हटाने पर यह सामान इस ब्राउज़र की ShopVira सूची से हटेगा</p></div></div>
-    `+`<div class="empty">अभी कोई Product नहीं है।</div>` : products.map(p=>`
+    `+(products.length ? products.map(p=>`
       <div class="orderline">
         <div class="grow"><b>${esc(p.emoji||"🛍️")} ${esc(p.name)}</b><div class="muted">${esc(p.cat)} · ${esc(p.seller||"ShopVira Seller")}</div></div>
         <b>${money(p.price)}</b>
         <button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="deleteAdminProduct(${Number(p.id)})">हटाएँ</button>
-      </div>`).join("");
+      </div>`).join("") : '<div class="empty">अभी कोई Product नहीं है।</div>');
 }
 async function addAdminProduct(){
   if(!await isShopViraAdmin()){alert("केवल Admin Product जोड़ सकता है।");return;}
