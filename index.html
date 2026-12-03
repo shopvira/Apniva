@@ -278,20 +278,65 @@ async function renderAdmin() {
     box.innerHTML = '<div class="empty">ऑर्डर लोड नहीं हुए: '+esc(error.message)+'</div>';
   }
 }
+async function isShopViraAdmin(){
+  const user=window.auth&&window.auth.currentUser;
+  if(!user) return false;
+  const doc=await window.db.collection("users").doc(user.uid).get();
+  return doc.exists && doc.data().role==="admin";
+}
+async function renderAdminProducts(){
+  const box=document.getElementById("adminOrders");
+  if(!await isShopViraAdmin()){
+    box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है। पहले Admin Login करें।</div>';
+    return;
+  }
+  box.innerHTML=`
+    <div class="admin-card-head"><div><h3>Product catalogue</h3><p>नया सामान जोड़ें या मौजूदा सामान हटाएँ</p></div><b>${products.length} Products</b></div>
+    <div class="panel" style="margin:10px 0;background:#faf9ff">
+      <h3 style="margin:0 0 8px">＋ नया Product जोड़ें</h3>
+      <div class="formgrid">
+        <div><label>प्रोडक्ट का नाम</label><input id="adminPname" placeholder="जैसे चाय 1 किलो"></div>
+        <div><label>कैटेगरी</label><select id="adminPcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
+        <div><label>कीमत (₹)</label><input id="adminPprice" type="number" min="1" placeholder="100"></div>
+        <div><label>दुकान / Seller</label><input id="adminPseller" placeholder="ShopVira Store"></div>
+        <div><label>Emoji / आइकन</label><input id="adminPemoji" maxlength="4" placeholder="🛍️"></div>
+      </div>
+      <button style="margin-top:12px" onclick="addAdminProduct()">Product जोड़ें</button>
+    </div>
+    <div class="admin-card-head"><div><h3>मौजूदा Products</h3><p>हटाने पर यह सामान इस ब्राउज़र की ShopVira सूची से हटेगा</p></div></div>
+    `+`<div class="empty">अभी कोई Product नहीं है।</div>` : products.map(p=>`
+      <div class="orderline">
+        <div class="grow"><b>${esc(p.emoji||"🛍️")} ${esc(p.name)}</b><div class="muted">${esc(p.cat)} · ${esc(p.seller||"ShopVira Seller")}</div></div>
+        <b>${money(p.price)}</b>
+        <button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="deleteAdminProduct(${Number(p.id)})">हटाएँ</button>
+      </div>`).join("");
+}
+async function addAdminProduct(){
+  if(!await isShopViraAdmin()){alert("केवल Admin Product जोड़ सकता है।");return;}
+  const name=document.getElementById("adminPname").value.trim();
+  const price=Number(document.getElementById("adminPprice").value);
+  if(!name||!Number.isFinite(price)||price<=0){alert("Product का नाम और सही कीमत भरें।");return;}
+  const product={id:Date.now(),name,cat:document.getElementById("adminPcat").value,price,seller:document.getElementById("adminPseller").value.trim()||"ShopVira Store",emoji:document.getElementById("adminPemoji").value.trim()||"🛍️"};
+  products.unshift(product);save();renderProducts();renderSeller();await renderAdminProducts();
+  alert("Product सूची में जोड़ दिया गया।");
+}
+async function deleteAdminProduct(id){
+  if(!await isShopViraAdmin()){alert("केवल Admin Product हटा सकता है।");return;}
+  const product=products.find(p=>p.id===id);
+  if(!product||!confirm("क्या आप '"+product.name+"' को Product सूची से हटाना चाहते हैं?"))return;
+  products=products.filter(p=>p.id!==id);delete cart[id];save();updateCount();renderProducts();renderCart();renderSeller();await renderAdminProducts();
+  alert("Product सूची से हटा दिया गया।");
+}
 function adminView(view,button){
   document.querySelectorAll(".admin-link").forEach(el=>el.classList.remove("selected"));
   if(button) button.classList.add("selected");
   const titles={overview:"Dashboard overview",orders:"Order management",products:"Product catalogue",customers:"Customers"};
   document.getElementById("adminPageTitle").textContent=titles[view]||titles.overview;
-  if(view==="products"){
-    document.getElementById("adminOrders").innerHTML='<div class="admin-card-head"><div><h3>Product catalogue</h3><p>Current products available in ShopVira</p></div></div>'+products.map(p=>'<div class="orderline"><div class="grow"><b>'+esc(p.name)+'</b><div class="muted">'+esc(p.cat)+' · '+esc(p.seller||"ShopVira Seller")+'</div></div><b>'+money(p.price)+'</b></div>').join("");
-  }else if(view==="customers"){
+  if(view==="products"){renderAdminProducts();}
+  else if(view==="customers"){
     document.getElementById("adminOrders").innerHTML='<div class="empty">Customer accounts Firebase के users collection में हैं। सुरक्षित customer listing के लिए admin-only backend query configure करनी होगी।</div>';
-  }else if(view==="orders"){
-    renderAdmin();
-  }else{
-    renderAdmin();
-  }
+  }else if(view==="orders"){renderAdmin();}
+  else{renderAdmin();}
 }
 async function updateStatus(id, status) {
   try {
