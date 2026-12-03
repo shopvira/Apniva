@@ -108,7 +108,18 @@ let activeCat="सभी";
 const cats=["सभी","किराना","फल और सब्जियाँ","घरेलू सामान","पर्सनल केयर","कपड़े और फैशन","किचन सामान","इलेक्ट्रॉनिक्स","स्टेशनरी"];
 function save(){localStorage.setItem("sv_products",JSON.stringify(products));localStorage.setItem("sv_cart",JSON.stringify(cart));localStorage.setItem("sv_orders",JSON.stringify(orders));}
 function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
-function showTab(t){["home","cart","seller","admin"].forEach(x=>{document.getElementById(x).classList.toggle("hide",x!==t);document.getElementById("nav-"+x).classList.toggle("active",x===t)});if(t==="cart")renderCart();if(t==="seller")renderSeller();if(t==="admin")renderAdmin();window.scrollTo({top:0,behavior:"smooth"})}
+function showTab(t){
+["home","cart","seller","admin","auth"].forEach(x=>{
+let el=document.getElementById(x);
+if(el) el.classList.toggle("hide",x!==t);
+let nav=document.getElementById("nav-"+x);
+if(nav) nav.classList.toggle("active",x===t);
+});
+if(t==="cart")renderCart();
+if(t==="seller")renderSeller();
+if(t==="admin")renderAdmin();
+window.scrollTo({top:0,behavior:"smooth"});
+}
 function renderCats(){document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="activeCat=${JSON.stringify(c)};renderCats();renderProducts()">${c}</button>`).join("")}
 function renderProducts(){let q=(document.getElementById("search").value||"").toLowerCase();let list=products.filter(p=>(activeCat==="सभी"||p.cat===activeCat)&&(p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)));document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${p.cat}</span><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"ShopVira Seller")}</span><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></article>`).join(""):`<div class="empty">कोई सामान नहीं मिला।</div>`}
 function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
