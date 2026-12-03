@@ -48,7 +48,13 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending';
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
-      allow update, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (signedIn()
+          && request.auth.uid == userId
+          && resource.data.status == 'rejected'
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.status == 'pending');
+      allow delete: if isAdmin();
     }
 
     // Customers create their own orders; admins manage all orders.
