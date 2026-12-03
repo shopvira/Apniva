@@ -9,23 +9,46 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/users/$(request.auth.uid))
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
-
-    // Product catalogue: public read, admin-only writes.
-    match /products/{productId} {
-      allow read: if true;
-      allow create, update, delete: if isAdmin();
+    function isApprovedSeller() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'seller';
     }
 
-    // Users can create/read their own profile, but cannot grant themselves admin.
+    // Public catalogue. Sellers may only manage their own approved listings.
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin()
+        || (isApprovedSeller() && request.resource.data.sellerUid == request.auth.uid);
+      allow update: if isAdmin()
+        || (isApprovedSeller()
+          && resource.data.sellerUid == request.auth.uid
+          && request.resource.data.sellerUid == request.auth.uid);
+      allow delete: if isAdmin()
+        || (isApprovedSeller() && resource.data.sellerUid == request.auth.uid);
+    }
+
+    // User profiles: users cannot grant themselves a role; admins may approve sellers.
     match /users/{userId} {
       allow create: if signedIn()
         && request.auth.uid == userId
         && !('role' in request.resource.data);
       allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
-      allow update: if signedIn()
-        && request.auth.uid == userId
-        && request.resource.data.get('role', null) == resource.data.get('role', null);
+      allow update: if isAdmin()
+        || (signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.get('role', null) == resource.data.get('role', null));
       allow delete: if isAdmin();
+    }
+
+    // Seller application: applicant can submit/read own request; only admins can review.
+    match /sellerApplications/{userId} {
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow read: if signedIn() && (request.auth.uid == userId || isAdmin());
+      allow update, delete: if isAdmin();
     }
 
     // Customers create their own orders; admins manage all orders.
