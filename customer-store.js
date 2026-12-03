@@ -79,4 +79,39 @@
  const oldShowTab=window.showTab;
  window.showTab=function(t){oldShowTab(t);if(t==="cart")renderCustomerOrders();};
 
+
+ // Customer Wishlist: stored per signed-in user in Firestore.
+ let wishlistIds=new Set();
+ async function loadWishlist(){
+  const box=document.getElementById("customerWishlist"),user=window.auth?.currentUser;
+  if(!box)return;
+  if(!user){box.innerHTML='<div class="empty">Wishlist के लिए पहले Login करें। <button onclick="showTab(\'auth\')">Login</button></div>';return;}
+  box.innerHTML='<div class="muted">Wishlist लोड हो रही है...</div>';
+  try{
+   const snap=await db.collection("users").doc(user.uid).collection("wishlist").get();
+   wishlistIds=new Set(snap.docs.map(d=>String(d.id)));
+   const saved=snap.docs.map(d=>({id:String(d.id),...d.data()}));
+   box.innerHTML=saved.length?saved.map(w=>{
+    const p=products.find(x=>String(x.id)===w.id)||w;
+    const safeId=Number(w.id)||JSON.stringify(w.id);
+    return '<div class="cartline"><div style="font-size:28px">'+escText(p.emoji||"🛍️")+'</div><div class="grow"><b>'+escText(p.name||"Product")+'</b><div class="muted">'+money(p.price||0)+'</div></div><button class="smallbtn" onclick="addToCart('+safeId+')">कार्ट में डालें</button><button class="secondary smallbtn" onclick="svToggleWishlist('+safeId+')">हटाएँ</button></div>';
+   }).join(""):'<div class="empty">आपकी Wishlist अभी खाली है। Products पर ♡ दबाकर सामान सेव करें।</div>';
+  }catch(e){box.innerHTML='<div class="empty">Wishlist लोड नहीं हुई: '+escText(e.message)+'</div>';}
+ }
+ window.svToggleWishlist=async function(id){
+  const user=window.auth?.currentUser;if(!user){alert("Wishlist सेव करने के लिए Login करें।");showTab("auth");return;}
+  const p=products.find(x=>String(x.id)===String(id));if(!p){alert("Product नहीं मिला।");return;}
+  const ref=db.collection("users").doc(user.uid).collection("wishlist").doc(String(id));
+  try{
+   const snap=await ref.get();
+   if(snap.exists){await ref.delete();wishlistIds.delete(String(id));}
+   else{await ref.set({productId:String(id),name:p.name,price:Number(p.price||0),emoji:p.emoji||"🛍️",cat:p.cat||"",savedAt:firebase.firestore.FieldValue.serverTimestamp()});wishlistIds.add(String(id));}
+   if(!document.getElementById("wishlist").classList.contains("hide"))await loadWishlist();
+   document.querySelectorAll('#products button[title="Wishlist"]').forEach(b=>{if((b.getAttribute("onclick")||"").includes(String(id)))b.textContent=wishlistIds.has(String(id))?"♥":"♡";});
+  }catch(e){alert("Wishlist अपडेट नहीं हुई: "+e.message);}
+ };
+ const oldWishlistShowTab=window.showTab;
+ window.showTab=function(t){oldWishlistShowTab(t);if(t==="wishlist")loadWishlist();};
+ window.auth?.onAuthStateChanged(user=>{if(user&&!document.getElementById("wishlist").classList.contains("hide"))loadWishlist();else if(!user)wishlistIds.clear();});
+
 })();
