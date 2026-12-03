@@ -10,7 +10,7 @@
   const list=document.getElementById("sellerProducts");
   const snap=await db.collection("products").where("sellerUid","==",user.uid).get();
   const mine=snap.docs.map(d=>({...d.data(),_docId:d.id}));
-  if(list)list.innerHTML=mine.map(p=>'<div class="cartline"><span style="font-size:24px">'+esc2(p.emoji||"🛍️")+'</span><div class="grow"><b>'+esc2(p.name)+'</b><div class="muted">'+esc2(p.cat)+' · Stock: '+Number(p.stock||0)+'</div></div><b>'+money2(p.price)+'</b><button class="smallbtn secondary" onclick="sellerEditProduct(\\''+p._docId+'\\')">Edit</button><button class="smallbtn" onclick="deleteSellerProduct(\\''+p.id+'\\')">हटाएँ</button></div>').join("")||'<div class="empty">अभी कोई Product प्रकाशित नहीं किया है।</div>';
+  if(list)list.innerHTML=mine.map(p=>'<div class="cartline"><span style="font-size:24px">'+esc2(p.emoji||"🛍️")+'</span><div class="grow"><b>'+esc2(p.name)+'</b><div class="muted">'+esc2(p.cat)+' · Stock: '+Number(p.stock||0)+'</div></div><b>'+money2(p.price)+'</b><button class="smallbtn secondary" onclick="sellerEditProduct(\''+p._docId+'\')">Edit</button><button class="smallbtn" onclick="deleteSellerProduct(\''+p.id+'\')">हटाएँ</button></div>').join("")||'<div class="empty">अभी कोई Product प्रकाशित नहीं किया है।</div>';
   let box=document.getElementById("sellerOrders");
   if(!box){box=document.createElement("div");box.id="sellerOrders";box.className="panel";const section=document.createElement("div");section.className="sectionhead";section.innerHTML="<h2>आपके Orders और बिक्री</h2>";list?.parentElement?.after(section,box);}
   const ordersSnap=await db.collection("orders").get();
