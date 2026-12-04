@@ -1,4 +1,4 @@
-const CACHE = "shopvira-app-v7";
+const CACHE = "shopvira-app-v8";
 const FILES = ["./", "./index.html", "./manifest.json", "./assets/shopvira-icon.svg", "./admin-extra.js", "./customer-store.js", "./seller-extra.js"];
 
 self.addEventListener("install", event => {
