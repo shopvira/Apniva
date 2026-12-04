@@ -1,10 +1,26 @@
 {
-  "name": "ShopVira Online Shopping",
+  "name": "ShopVira — Online Shopping",
   "short_name": "ShopVira",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
   "background_color": "#f6f5fb",
   "theme_color": "#5b35d5",
-  "description": "Everyday shopping marketplace demo",
-  "icons": []
+  "description": "ShopVira par rozmarra ki shopping karein.",
+  "categories": [
+    "shopping"
+  ],
+  "icons": [
+    {
+      "src": "./assets/shopvira-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
