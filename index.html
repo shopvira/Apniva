@@ -252,7 +252,8 @@ function svInferredCategory(product){
  if(/आटा|चावल|दाल|तेल|चीनी|नमक|मसाला|गेहूं|गेहूँ|सूजी|बेसन|atta|rice|dal|oil|sugar|salt|grocery/.test(n))return "किराना";
  return "";
 }
-function renderProducts(){const search=(document.getElementById("search").value||"").trim().toLowerCase();const list=products.filter(p=>{const name=String(p.name||"Product"),rawCat=String(p.cat||p.category||"").trim(),cat=rawCat||svInferredCategory(p)||"अन्य";const categoryMatch=activeCat==="सभी"||svCategoryKey(cat)===svCategoryKey(activeCat);return categoryMatch&&(name.toLowerCase().includes(search)||cat.toLowerCase().includes(search));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const rawCat=String(p.cat||p.category||"").trim(),cat=rawCat||svInferredCategory(p)||"अन्य",name=String(p.name||"Product");return `<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"ShopVira Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="svToggleWishlist(${p.id})">♡</button><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`इस कैटेगरी में अभी कोई सामान नहीं है।`}
+function svProductCategory(p){const v=p.cat??p.category??p.categoryName??p.category_name??p.categoryTitle??"";return String(typeof v==="object"?(v.name||v.title||v.label||""):v).trim()||svInferredCategory(p)||"अन्य";}
+function renderProducts(){const search=(document.getElementById("search").value||"").trim().toLowerCase();const list=products.filter(p=>{const name=String(p.name||p.title||"Product"),cat=svProductCategory(p);const categoryMatch=activeCat==="सभी"||svCategoryKey(cat)===svCategoryKey(activeCat);return categoryMatch&&(name.toLowerCase().includes(search)||cat.toLowerCase().includes(search));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const cat=svProductCategory(p),name=String(p.name||p.title||"Product");return `<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"ShopVira Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="svToggleWishlist(${p.id})">♡</button><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`इस कैटेगरी में अभी कोई सामान नहीं है।`}
 function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
 function updateCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function cartTotal(){return Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id==id)?.price||0)*n,0)}
@@ -344,7 +345,7 @@ async function addProduct(){
   const cat=document.getElementById("pcat").value;
   const emoji=document.getElementById("pemoji").value.trim()||"🛍️";
   if(!name||!Number.isFinite(price)||price<=0){alert("Product का नाम और सही कीमत भरें।");return;}
-  const product={id:Date.now(),name,cat,price,stock,seller:profile.data().shopName||profile.data().name||"ShopVira Seller",sellerUid:user.uid,emoji,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const product={id:Date.now(),name,cat,category:cat,price,stock,seller:profile.data().shopName||profile.data().name||"ShopVira Seller",sellerUid:user.uid,emoji,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   try{
     await window.db.collection("products").doc(String(product.id)).set(product);
     products.unshift(product);save();renderProducts();renderSeller();
@@ -507,7 +508,8 @@ async function addAdminProduct(){
   const name=document.getElementById("adminPname").value.trim();
   const price=Number(document.getElementById("adminPprice").value);
   if(!name||!Number.isFinite(price)||price<=0){alert("Product का नाम और सही कीमत भरें।");return;}
-  const product={id:Date.now(),name,cat:document.getElementById("adminPcat").value,price,seller:document.getElementById("adminPseller").value.trim()||"ShopVira Store",emoji:document.getElementById("adminPemoji").value.trim()||"🛍️"};
+  const selectedCat=document.getElementById("adminPcat").value;
+  const product={id:Date.now(),name,cat:selectedCat,category:selectedCat,price,seller:document.getElementById("adminPseller").value.trim()||"ShopVira Store",emoji:document.getElementById("adminPemoji").value.trim()||"🛍️"};
   try{
     await window.db.collection("products").doc(String(product.id)).set(product);
     products.unshift(product);save();renderProducts();renderSeller();await renderAdminProducts();
@@ -661,7 +663,7 @@ console.log("ShopVira Firebase Connected!");
 // Shared catalogue: live updates from Firestore appear on every customer's device.
 window.db.collection("products").onSnapshot(snapshot=>{
   if(snapshot.empty) return; // Keep demo catalogue until Admin performs the first cloud sync.
-  products=snapshot.docs.map(doc=>({...doc.data(),id:Number(doc.id)}));
+  products=snapshot.docs.map(doc=>{const data=doc.data();const cat=data.cat??data.category??data.categoryName??data.category_name??data.categoryTitle??"";return {...data,cat:typeof cat==="object"?(cat.name||cat.title||cat.label||""):cat,id:Number(doc.id)||data.id||doc.id};});
   save();renderCats();renderProducts();renderSeller();
 },error=>console.warn("Shared product sync unavailable:",error.message));
   function setAuthMode(mode){
