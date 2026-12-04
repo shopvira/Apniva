@@ -244,7 +244,7 @@ function renderCats(){
  const shortcuts=document.getElementById("svMobileShortcuts");
  if(shortcuts)shortcuts.innerHTML=cats.filter(c=>c!=="सभी").slice(0,4).map((c,i)=>`<button onclick="svSelectCategory(${JSON.stringify(c)})"><span>${["🛒","🥬","🏠","🧴"][i]||"🛍️"}</span>${c}</button>`).join("");
 }
-function svCategoryKey(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\\u0900-\\u097f]/g,"").replace(/[\\s\\-_/]+/g,"").replace(/[^a-z0-9]/g,"");}
+function svCategoryKey(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\\u0900-\\u0903\\u093a-\\u094f\\u0951-\\u0957\\u0962-\\u0963]/g,"").replace(/[\\s\\-_/]+/g,"").replace(/[^a-z0-9]/g,"");}
 function svInferredCategory(product){
  const n=String(product.name||"").toLowerCase();
  if(/फल|सब्ज|टमाटर|आलू|प्याज|प्याज़|गोभी|भिंडी|बैंगन|मिर्च|पालक|खीरा|सेब|केला|आम|अंगूर|संतरा|lemon|tomato|potato|onion|vegetable|fruit|apple|banana/.test(n))return "फल और सब्जियाँ";
