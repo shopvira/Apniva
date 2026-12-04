@@ -42,8 +42,15 @@
   if(!name||!/^[0-9]{10}$/.test(phone)||!address){alert("कृपया नाम, सही 10 अंकों का मोबाइल नंबर और पूरा पता भरें।");return;}
   const items=Object.entries(cart).map(([id,qty])=>{const p=products.find(x=>String(x.id)===String(id));return p?{productId:String(p.id),name:p.name,price:amount(p.price),qty,seller:p.seller||"ShopVira Seller",sellerUid:p.sellerUid||""}:null;}).filter(Boolean);
   if(!items.length){alert("आपका Cart खाली है।");return;}
-  const sub=items.reduce((n,x)=>n+x.price*x.qty,0),fee=delivery(sub),off=discount(sub),total=Math.max(0,sub+fee-off);
-  const order={id:"SV"+Date.now().toString().slice(-7),uid:user.uid,sellerUids:[...new Set(items.map(i=>i.sellerUid).filter(Boolean))],customerEmail:user.email||"",name,phone,address,payment:"Cash on Delivery",paymentStatus:"unpaid",items,subtotal:sub,deliveryFee:fee,discount:off,couponCode:appliedCoupon?.code||"",total,commission:Math.round(sub*0.05*100)/100,status:"नया ऑर्डर",statusHistory:[{status:"नया ऑर्डर",at:new Date().toISOString(),by:"customer"}],date:new Date().toLocaleString("hi-IN")};
+  let ship;
+  try{
+   ship=typeof window.svLoadShippingConfig==="function"?await window.svLoadShippingConfig():shipping;
+   shipping={...shipping,...ship};
+  }catch(e){alert("डिलीवरी चार्ज लोड नहीं हुआ। कृपया दोबारा कोशिश करें।");return;}
+  const sub=items.reduce((n,x)=>n+x.price*x.qty,0);
+  const fee=Number(ship.freeAbove)>0&&sub>=Number(ship.freeAbove)?0:amount(ship.deliveryFee);
+  const off=discount(sub),total=Math.max(0,sub+fee-off);
+  const order={id:"SV"+Date.now().toString().slice(-7),uid:user.uid,sellerUids:[...new Set(items.map(i=>i.sellerUid).filter(Boolean))],customerEmail:user.email||"",name,phone,address,payment:"Cash on Delivery",paymentStatus:"unpaid",items,subtotal:sub,deliveryCharge:fee,deliveryFee:fee,deliveryEstimate:ship.deliveryEstimate||"",discount:off,couponCode:appliedCoupon?.code||"",total,commission:Math.round(sub*0.05*100)/100,status:"नया ऑर्डर",statusHistory:[{status:"नया ऑर्डर",at:new Date().toISOString(),by:"customer"}],date:new Date().toLocaleString("hi-IN")};
   try{const ref=await db.collection("orders").add({...order,createdAt:firebase.firestore.FieldValue.serverTimestamp()});order.firestoreId=ref.id;orders.unshift(order);cart={};appliedCoupon=null;couponMessage="";save();updateCount();renderCart();alert("ऑर्डर Firebase में सेव हो गया! Order ID: "+order.id);}
   catch(e){console.error(e);alert("ऑर्डर सेव नहीं हुआ: "+e.message);}
  };
