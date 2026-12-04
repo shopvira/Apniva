@@ -1,5 +1,5 @@
-const CACHE = "shopvira-app-v9";
-const FILES = ["./", "./index.html", "./manifest.json", "./assets/shopvira-icon.svg", "./admin-extra.js", "./customer-store.js", "./seller-extra.js"];
+const CACHE = "shopvira-app-v10";
+const FILES = ["./", "./index.html", "./manifest.json", "./assets/shopvira-icon.svg", "./assets/apniva-logo.svg", "./admin-extra.js", "./customer-store.js", "./seller-extra.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
