@@ -46,6 +46,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 .sv-shortcuts button span{font-size:23px}
 .sv-mobile-search{display:flex;align-items:center;gap:8px;background:#fff;color:#777;border-radius:13px;padding:0 12px;margin-top:13px;height:46px}
 .sv-mobile-search>span{font-size:25px}.sv-mobile-search input{border:0;outline:0;padding:8px 0}.sv-mobile-search button{padding:7px 9px}
+.sv-install-btn{width:100%;margin-top:10px;background:#fff;color:#5b35d5;border:1px solid #ded5ff;padding:12px;border-radius:12px;font-weight:800}.sv-install-btn[hidden]{display:none}
 .sv-mobile-category{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;padding:13px 0 10px;scrollbar-width:none}
 .sv-mobile-category button{background:transparent;color:#51436f;padding:5px 3px;border-radius:0;font-size:11px;border-bottom:2px solid transparent}
 .sv-mobile-category button:focus{color:var(--brand);border-color:var(--brand)}
@@ -118,6 +119,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
     <button class="sv-location" onclick="openAuthOrAccount()">⌂ <span>डिलीवरी पता चुनें</span>⌄</button>
     <div class="sv-shortcuts" id="svMobileShortcuts" aria-label="ShopVira categories"></div>
     <div class="sv-mobile-search"><span>⌕</span><input id="svMobileSearch" placeholder="सामान खोजें..." oninput="document.getElementById('search').value=this.value;renderProducts()"><button onclick="showTab('home')">▦</button></div>
+    <button id="svInstallBtn" class="sv-install-btn" hidden>📲 ShopVira App Install करें</button>
   </div>
   <div class="sv-mobile-category" id="svMobileCategory" aria-label="ShopVira categories"></div>
 </div>
@@ -655,6 +657,13 @@ async function updateStatus(id, status) {
 function resetDemo(){if(confirm("क्या आप सभी डेमो बदलाव हटाना चाहते हैं?")){products=starter;cart={};orders=[];save();updateCount();renderProducts();renderAdmin();renderSeller()}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.getElementById("year").textContent=new Date().getFullYear();renderCats();renderProducts();updateCount();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+// ShopVira Android/PWA installation
+let svInstallPrompt=null;
+const svInstallButton=document.getElementById("svInstallBtn");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();svInstallPrompt=event;if(svInstallButton)svInstallButton.hidden=false;});
+if(svInstallButton){svInstallButton.addEventListener("click",async()=>{if(svInstallPrompt){svInstallPrompt.prompt();await svInstallPrompt.userChoice;svInstallPrompt=null;svInstallButton.hidden=true;}else{alert("Chrome menu (⋮) खोलें और Add to Home screen / Install app चुनें।");}});}
+window.addEventListener("appinstalled",()=>{if(svInstallButton)svInstallButton.hidden=true;});
 </script>
 <!-- SHOPVIRA FIREBASE CONNECTION -->
 
