@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#5b35d5">
-<title>ShopVira — Everyday Shopping</title>
+<title>Apniva — Everyday Shopping</title>
 <link rel="manifest" href="manifest.json">
 <style>
 :root{--brand:#5b35d5;--brand2:#4021aa;--ink:#171526;--muted:#77758a;--bg:#f6f5fb;--card:#fff;--line:#eceaf3;--green:#168653}
@@ -22,7 +22,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.row{display:flex;gap:12px;align-items:center}.between{justify-content:space-between}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f6f3ff;padding:14px;border-radius:13px}.stat b{display:block;font-size:22px;color:var(--brand)}.cartline,.orderline{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.cartline:last-child,.orderline:last-child{border:0}.grow{flex:1;min-width:0}.smallbtn{padding:6px 10px;border-radius:8px}.pill{display:inline-block;background:#e9f7ef;color:var(--green);font-size:11px;padding:4px 8px;border-radius:20px;font-weight:800}
 .empty{text-align:center;padding:35px 12px;color:var(--muted)}.hide{display:none!important}.footer{text-align:center;color:#999;font-size:12px;padding:22px}
 
-/* ShopVira Admin Console */
+/* Apniva Admin Console */
 .admin-shell{display:grid;grid-template-columns:228px minmax(0,1fr);min-height:680px;background:#f7f8fc;border:1px solid #e9eaf1;border-radius:20px;overflow:hidden;margin-top:12px;color:#202137}
 .admin-side{background:#201747;color:#fff;padding:22px 14px;display:flex;flex-direction:column;gap:8px}
 .admin-brand{display:flex;align-items:center;gap:10px;padding:3px 8px 28px}.admin-brand b{display:block;font-size:18px}.admin-brand small{display:block;font-size:9px;letter-spacing:1.6px;color:#bdb4e7;margin-top:3px}.admin-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#7957ed;font-weight:900;font-size:21px}
@@ -34,7 +34,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .emoji{font-size:48px}.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.top{align-items:flex-start}.headright button{padding:9px 10px}}
 @media(max-width:380px){.grid{gap:8px}.product .pic{height:105px}.product .info{padding:9px}}
  .sv-banner-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}.sv-banner{position:relative;display:flex;align-items:center;gap:12px;min-height:86px;padding:14px;border-radius:16px;background:linear-gradient(120deg,#382078,#8052e8);color:white;text-decoration:none;overflow:hidden}.sv-banner img{width:76px;height:64px;object-fit:cover;border-radius:10px}.sv-banner span{display:grid;gap:5px}.sv-banner b{font-size:17px}.sv-banner small{opacity:.9}.svCouponBox{margin:12px 0}
-/* ShopVira mobile marketplace storefront */
+/* Apniva mobile marketplace storefront */
 .sv-mobile-store{display:none}
 .sv-mobile-bottom{display:none}
 .sv-mobile-top{background:linear-gradient(135deg,#5b35d5,#7654e8);color:#fff;padding:15px 14px 13px;margin:0 -16px}
@@ -80,7 +80,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 </style>
 </head>
 <body>
-<header><div class="top"><div><div class="logo">ShopVira <span style="font-size:11px;background:#ffffff30;padding:4px 7px;border-radius:7px;vertical-align:middle">BETA</span></div><div class="tag">Your Everyday Shopping Destination</div></div><div class="headright"><button class="white" onclick="showTab('cart')">🛒 Cart <span id="cartCount">0</span></button></div></div></header>
+<header><div class="top"><div><div class="logo">Apniva <span style="font-size:11px;background:#ffffff30;padding:4px 7px;border-radius:7px;vertical-align:middle">BETA</span></div><div class="tag">Your Everyday Shopping Destination</div></div><div class="headright"><button class="white" onclick="showTab('cart')">🛒 Cart <span id="cartCount">0</span></button></div></div></header>
 <main>
 <section class="hero"><div><h1>हर दिन की खरीदारी,<br>अब एक ही जगह!</h1><p>किराना • घर का सामान • फैशन • इलेक्ट्रॉनिक्स</p><p style="margin-top:14px"><span class="pill">आसान खरीदारी</span></p></div><div class="emoji">🛍️</div></section>
 <div id="loginBar" style="text-align:right;margin:10px 0">
@@ -90,7 +90,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 
 <section id="auth" class="hide">
   <div class="panel">
-    <h2 id="authTitle">ShopVira में Login करें</h2>
+    <h2 id="authTitle">Apniva में Login करें</h2>
     <div class="row" style="gap:8px;margin:12px 0">
       <button id="authLoginTab" class="secondary" onclick="setAuthMode('login')">Login</button>
       <button id="authRegisterTab" class="secondary" onclick="setAuthMode('register')">नया Register</button>
@@ -102,7 +102,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
     <label>ईमेल</label><input id="authEmail" type="email" placeholder="अपना ईमेल लिखें">
     <label>पासवर्ड</label><input id="authPassword" type="password" placeholder="कम से कम 6 अक्षर">
     <button id="authSubmitBtn" onclick="loginUser()">Login करें</button>
-    <p id="authSwitchHint" class="muted">पहली बार ShopVira पर आए हैं? नया अकाउंट बनाने के लिए Register चुनें।</p>
+    <p id="authSwitchHint" class="muted">पहली बार Apniva पर आए हैं? नया अकाउंट बनाने के लिए Register चुनें।</p>
     <p id="authMessage" class="muted"></p>
   </div>
 </section><div class="nav">
@@ -115,13 +115,13 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <section id="home">
 <div class="sv-mobile-store">
   <div class="sv-mobile-top">
-    <div class="sv-mobile-logo">ShopVira <small>EVERYDAY SHOPPING</small></div>
+    <div class="sv-mobile-logo">Apniva <small>EVERYDAY SHOPPING</small></div>
     <button class="sv-location" onclick="openAuthOrAccount()">⌂ <span>डिलीवरी पता चुनें</span>⌄</button>
-    <div class="sv-shortcuts" id="svMobileShortcuts" aria-label="ShopVira categories"></div>
+    <div class="sv-shortcuts" id="svMobileShortcuts" aria-label="Apniva categories"></div>
     <div class="sv-mobile-search"><span>⌕</span><input id="svMobileSearch" placeholder="सामान खोजें..." oninput="document.getElementById('search').value=this.value;renderProducts()"><button onclick="showTab('home')">▦</button></div>
-    <button id="svInstallBtn" class="sv-install-btn" hidden>📲 ShopVira App Install करें</button>
+    <button id="svInstallBtn" class="sv-install-btn" hidden>📲 Apniva App Install करें</button>
   </div>
-  <div class="sv-mobile-category" id="svMobileCategory" aria-label="ShopVira categories"></div>
+  <div class="sv-mobile-category" id="svMobileCategory" aria-label="Apniva categories"></div>
 </div>
 <div id="customerBanners" class="sv-banner-wrap"></div>
 <div class="searchrow"><input id="search" placeholder="सामान खोजें..." oninput="renderProducts()"><button onclick="document.getElementById('search').value='';renderProducts()">रीसेट</button></div>
@@ -145,7 +145,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <section id="seller" class="hide">
 <div class="sectionhead"><h2>Seller Centre</h2><span class="pill">कमीशन 5%</span></div>
 <div class="panel" id="sellerAccountPanel">
-  <h3 style="margin-top:0">ShopVira Seller बनें</h3>
+  <h3 style="margin-top:0">Apniva Seller बनें</h3>
   <p class="muted">दुकान की जानकारी भेजें। Admin जाँच के बाद Seller account approve करेगा। Approval से पहले product publish नहीं होगा।</p>
   <div class="formgrid">
     <div><label>दुकान का नाम</label><input id="sellerShopName" placeholder="जैसे Maa Kirana Store"></div>
@@ -173,7 +173,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <section id="admin" class="hide">
 <div class="admin-shell">
   <aside class="admin-side">
-    <div class="admin-brand"><span class="admin-mark">S</span><div><b>ShopVira</b><small>ADMIN CONSOLE</small></div></div>
+    <div class="admin-brand"><span class="admin-mark">S</span><div><b>Apniva</b><small>ADMIN CONSOLE</small></div></div>
     <div class="admin-nav-label">WORKSPACE</div>
     <button class="admin-link selected" onclick="adminView('overview',this)">▦ <span>Overview</span></button>
     <button class="admin-link" onclick="adminView('orders',this)">▤ <span>Orders</span><i id="adminOrderBadge">0</i></button>
@@ -181,7 +181,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
     <button class="admin-link" onclick="adminView('customers',this)">♙ <span>Customers</span></button>
     <button class="admin-link" onclick="adminView('sellers',this)">♧ <span>Seller approvals</span></button>
 <button class="admin-link" onclick="adminView('categories',this)">▦ <span>Categories</span></button><button class="admin-link" onclick="adminView('coupons',this)">％ <span>Coupons & Offers</span></button><button class="admin-link" onclick="adminView('returns',this)">↩ <span>Returns / Refunds</span></button><button class="admin-link" onclick="adminView('payments',this)">₹ <span>Payments / Payouts</span></button><button class="admin-link" onclick="adminView('banners',this)">▣ <span>Homepage Banners</span></button><button class="admin-link" onclick="adminView('reviews',this)">☆ <span>Reviews</span></button><button class="admin-link" onclick="adminView('shipping',this)">🚚 <span>Shipping</span></button><button class="admin-link" onclick="adminView('staff',this)">♙ <span>Admin & Staff</span></button><button class="admin-link" onclick="adminView('reports',this)">▥ <span>Reports</span></button>
-    <div class="admin-side-bottom"><span class="admin-avatar">A</span><div><b>Administrator</b><small>ShopVira workspace</small></div></div>
+    <div class="admin-side-bottom"><span class="admin-avatar">A</span><div><b>Administrator</b><small>Apniva workspace</small></div></div>
   </aside>
   <div class="admin-main">
     <div class="admin-topbar"><div><span class="admin-eyebrow">SHOPVIRA / ADMIN</span><h2 id="adminPageTitle">Dashboard overview</h2></div><div class="admin-top-actions"><span class="admin-live"><i></i> Live data</span><button class="secondary" onclick="renderAdmin()">↻ Refresh</button></div></div>
@@ -202,12 +202,12 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
   </div>
 </div>
 </section>
-<div class="footer">© <span id="year"></span> ShopVira • Demo Marketplace</div>
+<div class="footer">© <span id="year"></span> Apniva • Demo Marketplace</div>
 </main>
 <script>
 const starter=[
-{id:1,name:"आटा 5 किलो",cat:"किराना",price:220,emoji:"🌾",seller:"ShopVira Store"},
-{id:2,name:"चावल 5 किलो",cat:"किराना",price:340,emoji:"🍚",seller:"ShopVira Store"},
+{id:1,name:"आटा 5 किलो",cat:"किराना",price:220,emoji:"🌾",seller:"Apniva Store"},
+{id:2,name:"चावल 5 किलो",cat:"किराना",price:340,emoji:"🍚",seller:"Apniva Store"},
 {id:3,name:"सरसों तेल 1 लीटर",cat:"किराना",price:155,emoji:"🫙",seller:"Fresh Mart"},
 {id:4,name:"अरहर दाल 1 किलो",cat:"किराना",price:145,emoji:"🫘",seller:"Fresh Mart"},
 {id:5,name:"टमाटर 1 किलो",cat:"फल और सब्जियाँ",price:30,emoji:"🍅",seller:"सब्जी बाजार"},
@@ -255,7 +255,7 @@ function svInferredCategory(product){
  return "";
 }
 function svProductCategory(p){const v=p.cat??p.category??p.categoryName??p.category_name??p.categoryTitle??"";return String(typeof v==="object"?(v.name||v.title||v.label||""):v).trim()||svInferredCategory(p)||"अन्य";}
-function renderProducts(){const search=(document.getElementById("search").value||"").trim().toLowerCase();const list=products.filter(p=>{const name=String(p.name||p.title||"Product"),cat=svProductCategory(p);const categoryMatch=activeCat==="सभी"||svCategoryKey(cat)===svCategoryKey(activeCat);return categoryMatch&&(name.toLowerCase().includes(search)||cat.toLowerCase().includes(search));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const cat=svProductCategory(p),name=String(p.name||p.title||"Product");return `<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"ShopVira Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="svToggleWishlist(${p.id})">♡</button><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`इस कैटेगरी में अभी कोई सामान नहीं है।`}
+function renderProducts(){const search=(document.getElementById("search").value||"").trim().toLowerCase();const list=products.filter(p=>{const name=String(p.name||p.title||"Product"),cat=svProductCategory(p);const categoryMatch=activeCat==="सभी"||svCategoryKey(cat)===svCategoryKey(activeCat);return categoryMatch&&(name.toLowerCase().includes(search)||cat.toLowerCase().includes(search));});document.getElementById("productCount").textContent=list.length+" सामान";document.getElementById("products").innerHTML=list.length?list.map(p=>{const cat=svProductCategory(p),name=String(p.name||p.title||"Product");return `<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="info"><span class="muted">${esc(cat)}</span><h3>${esc(name)}</h3><div class="price">${money(p.price)}</div><span class="muted">द्वारा: ${esc(p.seller||"Apniva Seller")}</span><div class="row"><button class="secondary smallbtn" title="Wishlist" onclick="svToggleWishlist(${p.id})">♡</button><button onclick="addToCart(${p.id})">कार्ट में डालें</button></div></div></article>`;}).join(""):`इस कैटेगरी में अभी कोई सामान नहीं है।`}
 function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
 function updateCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function cartTotal(){return Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id==id)?.price||0)*n,0)}
@@ -299,7 +299,7 @@ async function placeOrder() {
       name: p.name,
       price: Number(p.price),
       qty: qty,
-      seller: p.seller || "ShopVira Seller"
+      seller: p.seller || "Apniva Seller"
     } : null;
   }).filter(Boolean);
 
@@ -366,7 +366,7 @@ async function addProduct(){
   const cat=document.getElementById("pcat").value;
   const emoji=document.getElementById("pemoji").value.trim()||"🛍️";
   if(!name||!Number.isFinite(price)||price<=0){alert("Product का नाम और सही कीमत भरें।");return;}
-  const product={id:Date.now(),name,cat,category:cat,price,stock,seller:profile.data().shopName||profile.data().name||"ShopVira Seller",sellerUid:user.uid,emoji,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const product={id:Date.now(),name,cat,category:cat,price,stock,seller:profile.data().shopName||profile.data().name||"Apniva Seller",sellerUid:user.uid,emoji,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
   try{
     await window.db.collection("products").doc(String(product.id)).set(product);
     products.unshift(product);save();renderProducts();renderSeller();
@@ -478,7 +478,7 @@ async function renderAdmin() {
     box.innerHTML = '<div class="empty">ऑर्डर लोड नहीं हुए: '+esc(error.message)+'</div>';
   }
 }
-async function isShopViraAdmin(){
+async function isApnivaAdmin(){
   const user=window.auth&&window.auth.currentUser;
   if(!user) return false;
   const doc=await window.db.collection("users").doc(user.uid).get();
@@ -486,7 +486,7 @@ async function isShopViraAdmin(){
 }
 async function renderAdminProducts(){
   const box=document.getElementById("adminExtra");
-  if(!await isShopViraAdmin()){
+  if(!await isApnivaAdmin()){
     box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है। पहले Admin Login करें।</div>';
     return;
   }
@@ -512,26 +512,26 @@ async function renderAdminProducts(){
         <div><label>प्रोडक्ट का नाम</label><input id="adminPname" placeholder="जैसे चाय 1 किलो"></div>
         <div><label>कैटेगरी</label><select id="adminPcat"><option>किराना</option><option>फल और सब्जियाँ</option><option>घरेलू सामान</option><option>पर्सनल केयर</option><option>कपड़े और फैशन</option><option>किचन सामान</option><option>इलेक्ट्रॉनिक्स</option><option>स्टेशनरी</option></select></div>
         <div><label>कीमत (₹)</label><input id="adminPprice" type="number" min="1" placeholder="100"></div>
-        <div><label>दुकान / Seller</label><input id="adminPseller" placeholder="ShopVira Store"></div>
+        <div><label>दुकान / Seller</label><input id="adminPseller" placeholder="Apniva Store"></div>
         <div><label>Emoji / आइकन</label><input id="adminPemoji" maxlength="4" placeholder="🛍️"></div>
       </div>
       <button style="margin-top:12px" onclick="addAdminProduct()">Product जोड़ें</button>
     </div>
-    <div class="admin-card-head"><div><h3>मौजूदा Products</h3><p>हटाने पर यह सामान इस ब्राउज़र की ShopVira सूची से हटेगा</p></div></div>
+    <div class="admin-card-head"><div><h3>मौजूदा Products</h3><p>हटाने पर यह सामान इस ब्राउज़र की Apniva सूची से हटेगा</p></div></div>
     `+(products.length ? products.map(p=>`
       <div class="orderline">
-        <div class="grow"><b>${esc(p.emoji||"🛍️")} ${esc(p.name)}</b><div class="muted">${esc(p.cat)} · ${esc(p.seller||"ShopVira Seller")}</div></div>
+        <div class="grow"><b>${esc(p.emoji||"🛍️")} ${esc(p.name)}</b><div class="muted">${esc(p.cat)} · ${esc(p.seller||"Apniva Seller")}</div></div>
         <b>${money(p.price)}</b>
         <button class="smallbtn" style="background:#fff0f0;color:#b42318" onclick="deleteAdminProduct(${Number(p.id)})">हटाएँ</button>
       </div>`).join("") : '<div class="empty">अभी कोई Product नहीं है।</div>');
 }
 async function addAdminProduct(){
-  if(!await isShopViraAdmin()){alert("केवल Admin Product जोड़ सकता है।");return;}
+  if(!await isApnivaAdmin()){alert("केवल Admin Product जोड़ सकता है।");return;}
   const name=document.getElementById("adminPname").value.trim();
   const price=Number(document.getElementById("adminPprice").value);
   if(!name||!Number.isFinite(price)||price<=0){alert("Product का नाम और सही कीमत भरें।");return;}
   const selectedCat=document.getElementById("adminPcat").value;
-  const product={id:Date.now(),name,cat:selectedCat,category:selectedCat,price,seller:document.getElementById("adminPseller").value.trim()||"ShopVira Store",emoji:document.getElementById("adminPemoji").value.trim()||"🛍️"};
+  const product={id:Date.now(),name,cat:selectedCat,category:selectedCat,price,seller:document.getElementById("adminPseller").value.trim()||"Apniva Store",emoji:document.getElementById("adminPemoji").value.trim()||"🛍️"};
   try{
     await window.db.collection("products").doc(String(product.id)).set(product);
     products.unshift(product);save();renderProducts();renderSeller();await renderAdminProducts();
@@ -539,7 +539,7 @@ async function addAdminProduct(){
   }catch(error){alert("Product सेव नहीं हुआ: "+error.message+"। Firestore Rules जाँचें।");}
 }
 async function deleteAdminProduct(id){
-  if(!await isShopViraAdmin()){alert("केवल Admin Product हटा सकता है।");return;}
+  if(!await isApnivaAdmin()){alert("केवल Admin Product हटा सकता है।");return;}
   const product=products.find(p=>p.id===id);
   if(!product||!confirm("क्या आप '"+product.name+"' को Product सूची से हटाना चाहते हैं?"))return;
   try{
@@ -551,7 +551,7 @@ async function deleteAdminProduct(id){
 async function renderAdminCustomers(){
   const box=document.getElementById("adminExtra");
   box.innerHTML='<div class="empty">Customers लोड हो रहे हैं...</div>';
-  if(!await isShopViraAdmin()){
+  if(!await isApnivaAdmin()){
     box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है। पहले Admin Login करें।</div>';
     return;
   }
@@ -564,7 +564,7 @@ async function renderAdminCustomers(){
     const rows=customers.map(user=>`
       <div class="orderline">
         <div class="grow">
-          <b>${esc(user.name||"ShopVira Customer")}</b>
+          <b>${esc(user.name||"Apniva Customer")}</b>
           <div class="muted">${esc(user.email||"ईमेल उपलब्ध नहीं")} · ${esc(user.phone||"मोबाइल उपलब्ध नहीं")}</div>
           <div class="muted">Customer ID: ${esc(user.uid.slice(0,12))}…</div>
         </div>
@@ -597,7 +597,7 @@ function filterAdminCustomers(){
   document.getElementById("customerRows").innerHTML=rows.map(user=>`
     <div class="orderline">
       <div class="grow">
-        <b>${esc(user.name||"ShopVira Customer")}</b>
+        <b>${esc(user.name||"Apniva Customer")}</b>
         <div class="muted">${esc(user.email||"ईमेल उपलब्ध नहीं")} · ${esc(user.phone||"मोबाइल उपलब्ध नहीं")}</div>
         <div class="muted">Customer ID: ${esc(user.uid.slice(0,12))}…</div>
       </div>
@@ -617,7 +617,7 @@ function adminView(view,button){
 async function renderAdminSellerApplications(){
   const box=document.getElementById("adminExtra");
   box.innerHTML='<div class="empty">Seller applications लोड हो रहे हैं...</div>';
-  if(!await isShopViraAdmin()){box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है।</div>';return;}
+  if(!await isApnivaAdmin()){box.innerHTML='<div class="empty">यह सुविधा केवल Admin के लिए है।</div>';return;}
   try{
     const snap=await window.db.collection("sellerApplications").get();
     const apps=snap.docs.map(d=>({...d.data(),applicationId:d.id}));
@@ -626,7 +626,7 @@ async function renderAdminSellerApplications(){
   }catch(error){box.innerHTML='<div class="empty">Applications लोड नहीं हुईं: '+esc(error.message)+'</div>';}
 }
 async function reviewSellerApplication(uid,status){
-  if(!await isShopViraAdmin()){alert("केवल Admin आवेदन approve कर सकता है।");return;}
+  if(!await isApnivaAdmin()){alert("केवल Admin आवेदन approve कर सकता है।");return;}
   const appRef=window.db.collection("sellerApplications").doc(uid);
   const app=await appRef.get();
   if(!app.exists){alert("आवेदन नहीं मिला।");return;}
@@ -658,7 +658,7 @@ function resetDemo(){if(confirm("क्या आप सभी डेमो ब�
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.getElementById("year").textContent=new Date().getFullYear();renderCats();renderProducts();updateCount();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
-// ShopVira Android/PWA installation
+// Apniva Android/PWA installation
 let svInstallPrompt=null;
 const svInstallButton=document.getElementById("svInstallBtn");
 window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();svInstallPrompt=event;if(svInstallButton)svInstallButton.hidden=false;});
@@ -688,7 +688,7 @@ window.auth = firebase.auth();
 window.db = firebase.firestore();
 window.storage = firebase.storage();
 
-console.log("ShopVira Firebase Connected!");
+console.log("Apniva Firebase Connected!");
 // Shared catalogue: live updates from Firestore appear on every customer's device.
 window.db.collection("products").onSnapshot(snapshot=>{
   if(snapshot.empty) return; // Keep demo catalogue until Admin performs the first cloud sync.
@@ -697,11 +697,11 @@ window.db.collection("products").onSnapshot(snapshot=>{
 },error=>console.warn("Shared product sync unavailable:",error.message));
   function setAuthMode(mode){
   const registering=mode==="register";
-  document.getElementById("authTitle").textContent=registering?"नया ShopVira अकाउंट बनाएँ":"ShopVira में Login करें";
+  document.getElementById("authTitle").textContent=registering?"नया Apniva अकाउंट बनाएँ":"Apniva में Login करें";
   document.getElementById("authRegisterFields").classList.toggle("hide",!registering);
   document.getElementById("authSubmitBtn").textContent=registering?"Register करें":"Login करें";
   document.getElementById("authSubmitBtn").onclick=registering?registerUser:loginUser;
-  document.getElementById("authSwitchHint").textContent=registering?"पहले से अकाउंट है? Login करें।":"पहली बार ShopVira पर आए हैं? नया अकाउंट बनाने के लिए Register चुनें।";
+  document.getElementById("authSwitchHint").textContent=registering?"पहले से अकाउंट है? Login करें।":"पहली बार Apniva पर आए हैं? नया अकाउंट बनाने के लिए Register चुनें।";
   document.getElementById("authLoginTab").classList.toggle("active",!registering);
   document.getElementById("authRegisterTab").classList.toggle("active",registering);
   document.getElementById("authMessage").textContent="";
@@ -726,7 +726,7 @@ window.db.collection("products").onSnapshot(snapshot=>{
       email,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
-    document.getElementById("authMessage").textContent="अकाउंट बन गया! ShopVira में आपका स्वागत है।";
+    document.getElementById("authMessage").textContent="अकाउंट बन गया! Apniva में आपका स्वागत है।";
      showTab("home");
   })
   .catch(error=>{
