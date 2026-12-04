@@ -29,8 +29,12 @@ window.adminView=async function(v,b){
 async function ordersView(box){
  const q=await db.collection("orders").orderBy("createdAt","desc").get().catch(()=>db.collection("orders").get());
  const docs=q.docs.map(d=>({...d.data(),_docId:d.id}));
- box.innerHTML="<div class='admin-card'><div class='admin-card-head'><h3>Order Management</h3><b>"+docs.length+" Orders</b></div>"+(docs.map(o=>"<div class='orderline'><div class='grow'><b>"+e(o.id||o._docId)+" · "+e(o.name||"Customer")+"</b><div class='muted'>"+e(o.phone)+" · "+e(o.address)+"</div><div class='muted'>"+(o.items||[]).map(i=>e(i.name)+" × "+e(i.qty)).join(", ")+"</div><div class='muted'>Payment: "+e(o.payment||"—")+" · "+e(o.paymentStatus||"unpaid")+"</div></div><div><b>"+money(o.total)+"</b><select onchange=\"adminOrderStatus('"+o._docId+"',this.value)\">"+["नया ऑर्डर","स्वीकार किया","पैक किया","डिलीवरी में","पूरा हुआ","रद्द"].map(x=>"<option "+(o.status===x?"selected":"")+">"+x+"</option>").join("")+"</select><button class='smallbtn secondary' onclick=\"adminOrderPayment('"+o._docId+"')\">Payment status</button></div></div>").join("")||"<div class='empty'>अभी कोई Order नहीं है।</div>")+"</div>";
+ const cq=await db.collection("cancellations").orderBy("createdAt","desc").get().catch(()=>db.collection("cancellations").get());
+ const requests=cq.docs.map(d=>({...d.data(),_docId:d.id}));
+ const requestRows=requests.map(x=>"<div class='orderline'><div class='grow'><b>Order: "+e(x.orderId)+"</b><div class='muted'>Customer UID: "+e(x.uid)+" · कारण: "+e(x.reason)+"</div><div class='muted'>स्थिति: "+e(x.status||"requested")+"</div></div>"+(x.status==="requested"?"<button class='smallbtn' onclick=\"adminCancellationDecision('"+x._docId+"','approved')\">Approve</button><button class='smallbtn secondary' onclick=\"adminCancellationDecision('"+x._docId+"','rejected')\">Reject</button>":"")+"</div>").join("");
+ box.innerHTML="<div class='admin-card'><div class='admin-card-head'><h3>Order Management</h3><b>"+docs.length+" Orders</b></div><h3>Cancellation Requests ("+requests.filter(x=>x.status==="requested").length+" Pending)</h3>"+(requestRows||"<div class='empty'>कोई Cancellation request नहीं है।</div>")+"<hr><h3>All Orders</h3>"+(docs.map(o=>"<div class='orderline'><div class='grow'><b>"+e(o.id||o._docId)+" · "+e(o.name||"Customer")+"</b><div class='muted'>"+e(o.phone)+" · "+e(o.address)+"</div><div class='muted'>"+(o.items||[]).map(i=>e(i.name)+" × "+e(i.qty)).join(", ")+"</div><div class='muted'>Payment: "+e(o.payment||"—")+" · "+e(o.paymentStatus||"unpaid")+" · Cancellation: "+e(o.cancellationStatus||"none")+"</div></div><div><b>"+money(o.total)+"</b><select onchange=\"adminOrderStatus('"+o._docId+"',this.value)\">"+["नया ऑर्डर","स्वीकार किया","पैक किया","डिलीवरी में","पूरा हुआ","रद्द"].map(x=>"<option "+(o.status===x?"selected":"")+">"+x+"</option>").join("")+"</select><button class='smallbtn secondary' onclick=\"adminOrderPayment('"+o._docId+"')\">Payment status</button></div></div>").join("")||"<div class='empty'>अभी कोई Order नहीं है।</div>")+"</div>";
 }
+
 async function returnsView(box){
  const q=await db.collection("returns").orderBy("createdAt","desc").get().catch(()=>db.collection("returns").get());
  const docs=q.docs.map(d=>({...d.data(),_docId:d.id}));
@@ -53,6 +57,17 @@ window.adminGeneratePayouts=async function(){
 };
 window.adminMarkPaid=async function(id){if(!await admin())return;if(!confirm("क्या payout वास्तव में भेज दिया गया है? तभी Paid करें।"))return;await db.collection("payments").doc(id).update({status:"paid",paidAt:firebase.firestore.FieldValue.serverTimestamp()});adminView("payments");};
 window.adminOrderStatus=async function(id,status){if(!await admin())return;await db.collection("orders").doc(id).update({status,statusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});adminView("orders");};
+window.adminCancellationDecision=async function(id,status){
+ if(!await admin())return alert("Admin only");
+ if(!["approved","rejected"].includes(status))return;
+ const ref=db.collection("cancellations").doc(id),snap=await ref.get();if(!snap.exists||snap.data().status!=="requested")return alert("यह अनुरोध पहले ही अपडेट हो चुका है।");
+ const request=snap.data(),orderRef=db.collection("orders").doc(request.orderDocId),orderSnap=await orderRef.get();
+ if(!orderSnap.exists)return alert("संबंधित Order नहीं मिला।");
+ const batch=db.batch();
+ batch.update(ref,{status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ batch.update(orderRef,{cancellationStatus:status,...(status==="approved"?{status:"रद्द"}:{}),statusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ await batch.commit();alert(status==="approved"?"Cancellation approve कर दिया गया।":"Cancellation request reject कर दी गई।");adminView("orders");
+};
 window.adminOrderPayment=async function(id){if(!await admin())return;const v=prompt("Payment status लिखें: unpaid / paid / refunded","paid");if(!v)return;if(!["unpaid","paid","refunded"].includes(v))return alert("गलत status");await db.collection("orders").doc(id).update({paymentStatus:v});adminView("orders");};
 window.adminReturnDecision=async function(id,status){if(!await admin())return;const r=await db.collection("returns").doc(id).get();if(!r.exists)return;await r.ref.update({status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp()});if(status==="approved")await db.collection("orders").doc(r.data().orderId).update({returnStatus:"approved"});adminView("returns");};
 async function reportsView(box){const q=await db.collection("orders").get(),a=q.docs.map(d=>d.data()),gross=a.reduce((n,o)=>n+Number(o.total||0),0),paid=a.filter(o=>o.paymentStatus==="paid").reduce((n,o)=>n+Number(o.total||0),0),commission=a.reduce((n,o)=>n+Number(o.commission||0),0);box.innerHTML="<div class='admin-card'><h3>Sales & Payment Reports</h3><div class='admin-metrics'><article class='admin-metric'><small>Orders</small><b>"+a.length+"</b></article><article class='admin-metric'><small>Gross Sales</small><b>"+money(gross)+"</b></article><article class='admin-metric'><small>Paid Online / Collected</small><b>"+money(paid)+"</b></article><article class='admin-metric'><small>Commission</small><b>"+money(commission)+"</b></article></div><button onclick='adminExportOrders()'>Export Orders CSV</button></div>";}
