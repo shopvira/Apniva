@@ -10,7 +10,7 @@
  function discount(sub){if(!appliedCoupon)return 0;const c=appliedCoupon;if(sub<amount(c.minOrder))return 0;return Math.min(sub,c.type==="percent"?sub*Math.min(100,amount(c.value))/100:amount(c.value),sub);}
  function bannerHtml(){const el=document.getElementById("customerBanners");if(!el)return;el.innerHTML=activeBanners.length?activeBanners.map(b=>'<a class="sv-banner" href="'+escText(b.link||"#")+'" '+(!b.link?'onclick="return false"':'')+'>'+(b.imageUrl?'<img src="'+escText(b.imageUrl)+'" alt="'+escText(b.title||"ShopVira offer")+'">':'')+'<span><b>'+escText(b.title||"ShopVira")+'</b><small>'+escText(b.subtitle||"खास ऑफर देखें")+'</small></span></a>').join(""):"";}
  const oldCats=window.renderCats;
- window.renderCats=function(){if(typeof cats!=="undefined"){const names=[...new Set(cats)];document.getElementById("categories").innerHTML=names.map(c=>'<button class="chip '+(c===activeCat?'active':'')+'" onclick="activeCat='+JSON.stringify(c)+';renderCats();renderProducts()">'+escText(c)+'</button>').join("");}else if(oldCats)oldCats();};
+ window.renderCats=function(){if(typeof cats!=="undefined"){const names=[...new Set(cats)];document.getElementById("categories").innerHTML=names.map(c=>'<button class="chip '+(c===activeCat?'active':'')+'" onclick=\'svSelectCategory(' + JSON.stringify(c) + ')\'>'+escText(c)+'</button>').join("");}else if(oldCats)oldCats();};
  const oldRenderCart=window.renderCart;
  window.renderCart=function(){
   if(oldRenderCart)oldRenderCart();
