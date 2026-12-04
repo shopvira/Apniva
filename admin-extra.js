@@ -73,7 +73,20 @@ window.adminGeneratePayouts=async function(){
  alert(made+" नए payout records बने।");adminView("payments");
 };
 window.adminMarkPaid=async function(id){if(!await admin())return;if(!confirm("क्या payout वास्तव में भेज दिया गया है? तभी Paid करें।"))return;await db.collection("payments").doc(id).update({status:"paid",paidAt:firebase.firestore.FieldValue.serverTimestamp()});adminView("payments");};
-window.adminOrderStatus=async function(id,status){if(!await admin())return;await db.collection("orders").doc(id).update({status,statusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});adminView("orders");};
+window.adminOrderStatus=async function(id,status){
+ if(!await admin())return alert("Admin only");
+ const allowed=["नया ऑर्डर","स्वीकार किया","पैक किया","डिलीवरी में","पूरा हुआ","रद्द"];
+ if(!allowed.includes(status))return alert("गलत Order Status");
+ try{
+  const ref=db.collection("orders").doc(id),snap=await ref.get();
+  if(!snap.exists)return alert("Order नहीं मिला।");
+  const old=snap.data().status||"नया ऑर्डर";
+  if(old==="रद्द"&&status!=="रद्द")return alert("रद्द ऑर्डर का Status दोबारा नहीं बदला जा सकता।");
+  if(old===status)return;
+  await ref.update({status,statusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),statusHistory:firebase.firestore.FieldValue.arrayUnion({status,at:new Date().toISOString(),by:auth.currentUser.uid})});
+  adminView("orders");
+ }catch(err){alert("Order Status अपडेट नहीं हुआ: "+err.message);}
+};
 window.adminCancellationDecision=async function(id,status){
  if(!await admin())return alert("Admin only");
  if(!["approved","rejected"].includes(status))return;
