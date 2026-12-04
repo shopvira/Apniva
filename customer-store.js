@@ -49,7 +49,9 @@
  db.collection("categories").onSnapshot(snap=>{
   if(typeof cats==="undefined")return;
   const cloud=snap.docs.map(d=>d.data().name).filter(Boolean);
-  const base=["सभी",...cloud];cats.splice(0,cats.length,...(cloud.length?base:["सभी","किराना","फल और सब्जियाँ","घरेलू सामान","पर्सनल केयर","कपड़े और फैशन","किचन सामान","इलेक्ट्रॉनिक्स","स्टेशनरी"]));
+  const defaults=["किराना","फल और सब्जियाँ","घरेलू सामान","पर्सनल केयर","कपड़े और फैशन","किचन सामान","इलेक्ट्रॉनिक्स","स्टेशनरी"];
+  const merged=[...defaults,...cloud].filter((name,index,all)=>all.findIndex(x=>String(x).trim().normalize("NFC")===String(name).trim().normalize("NFC"))===index);
+  cats.splice(0,cats.length,"सभी",...merged);
   renderCats();renderProducts();
  },err=>console.warn("Category sync:",err.message));
  db.collection("banners").where("active","==",true).onSnapshot(snap=>{activeBanners=snap.docs.map(d=>d.data());bannerHtml();},err=>console.warn("Banner sync:",err.message));
