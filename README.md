@@ -1,4 +1,4 @@
-# ShopVira
+# Apniva
 
 A starter multi-vendor shopping marketplace demo.
 
