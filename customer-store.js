@@ -67,6 +67,18 @@
   }catch(e){box.innerHTML='<div class="empty">Orders लोड नहीं हुए: '+escText(e.message)+'</div>';}
  }
  window.renderCustomerOrders=renderCustomerOrders;
+ window.customerRequestCancellation=async function(id){
+  const user=window.auth?.currentUser;if(!user)return alert("पहले Login करें।");
+  const reason=prompt("ऑर्डर कैंसिल करने का कारण लिखें:");if(!reason||!reason.trim())return;
+  try{
+   const orderRef=db.collection("orders").doc(id),snap=await orderRef.get();
+   if(!snap.exists||snap.data().uid!==user.uid)return alert("Order नहीं मिला।");
+   const order=snap.data();
+   if(!["नया ऑर्डर","स्वीकार किया"].includes(order.status)||["requested","approved"].includes(order.cancellationStatus))return alert("यह ऑर्डर अब कैंसिल अनुरोध के लिए उपलब्ध नहीं है।");
+   await db.collection("cancellations").add({orderDocId:id,orderId:order.id||id,uid:user.uid,reason:reason.trim(),status:"requested",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   alert("कैंसिल अनुरोध Admin को भेज दिया गया। निर्णय आपके अकाउंट में दिखेगा।");svRenderAccount();
+  }catch(e){alert("अनुरोध भेजा नहीं गया: "+e.message);}
+ };
  window.customerRequestReturn=async function(id){
   const user=auth.currentUser;if(!user)return alert("पहले Login करें।");
   const reason=prompt("Return का कारण लिखें:");if(!reason||!reason.trim())return;
@@ -133,7 +145,7 @@
    orderBox.innerHTML=os.length?os.map(o=>{
     const status=o.status||"नया ऑर्डर",pos=svStatusSteps.indexOf(status),cancel=status==="रद्द";
     const timeline=cancel?'<span class="pill">ऑर्डर रद्द</span>':svStatusSteps.map((st,i)=>'<span style="display:inline-block;margin:3px 5px 3px 0;padding:5px 8px;border-radius:9px;background:'+(i<=pos?'#e9f7ef':'#f1eff6')+';color:'+(i<=pos?'#168653':'#888')+';font-size:11px">'+(i<=pos?'✓ ':'')+escText(st)+'</span>').join("");
-    return '<div class="orderline" style="align-items:flex-start"><div class="grow"><b>Order: '+escText(o.id||o._docId)+'</b><div class="muted">'+escText(o.date||"")+' · '+escText(o.payment||"")+'</div><div style="margin:8px 0">'+timeline+'</div><div class="muted">'+(o.items||[]).map(i=>escText(i.name)+' × '+Number(i.qty||0)).join(", ")+'</div><b>'+money(o.total||0)+'</b><div class="muted">Payment: '+escText(o.paymentStatus||"unpaid")+' · Return: '+escText(o.returnStatus||"नहीं")+'</div>'+(o.statusUpdatedAt?.toDate?'<div class="muted">आखिरी अपडेट: '+escText(o.statusUpdatedAt.toDate().toLocaleString("hi-IN"))+'</div>':'')+(status==="पूरा हुआ"&&!reviewedOrders.has(o._docId)?'<button class="smallbtn" onclick="svReviewOrder(\''+o._docId+'\')">Review दें</button>':'')+'</div></div>';
+    return '<div class="orderline" style="align-items:flex-start"><div class="grow"><b>Order: '+escText(o.id||o._docId)+'</b><div class="muted">'+escText(o.date||"")+' · '+escText(o.payment||"")+'</div><div style="margin:8px 0">'+timeline+'</div><div class="muted">'+(o.items||[]).map(i=>escText(i.name)+' × '+Number(i.qty||0)).join(", ")+'</div><b>'+money(o.total||0)+'</b><div class="muted">Payment: '+escText(o.paymentStatus||"unpaid")+' · Return: '+escText(o.returnStatus||"नहीं")+'</div>'+'<div class="muted">Cancellation: '+escText(o.cancellationStatus||"कोई अनुरोध नहीं")+'</div>'+(o.statusUpdatedAt?.toDate?'<div class="muted">आखिरी अपडेट: '+escText(o.statusUpdatedAt.toDate().toLocaleString("hi-IN"))+'</div>':'')+((["नया ऑर्डर","स्वीकार किया"].includes(status))&&!["requested","approved"].includes(o.cancellationStatus)?'<button class="smallbtn secondary" onclick="customerRequestCancellation(\''+o._docId+'\')">ऑर्डर कैंसिल अनुरोध</button>':'')+(status==="पूरा हुआ"&&!reviewedOrders.has(o._docId)?'<button class="smallbtn" onclick="svReviewOrder(\''+o._docId+'\')">Review दें</button>':'')+'</div></div>';
    }).join(""):'<div class="empty">अभी कोई ऑर्डर नहीं है।</div>';
    if(supportBox){const sq=await db.collection("supportTickets").where("uid","==",user.uid).get();supportBox.innerHTML=sq.docs.map(d=>{const t=d.data();return '<div class="orderline"><div class="grow"><b>'+escText(t.topic||"Support")+'</b><div class="muted">'+escText(t.message||"")+'</div><div class="muted">स्थिति: '+escText(t.status||"open")+'</div></div></div>';}).join("")||'<p class="muted">अभी कोई सहायता अनुरोध नहीं है।</p>';}
   }catch(e){profileBox.innerHTML='<div class="empty">अकाउंट लोड नहीं हुआ: '+escText(e.message)+'</div>';}
