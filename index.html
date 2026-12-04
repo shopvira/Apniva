@@ -257,7 +257,20 @@ function renderProducts(){const search=(document.getElementById("search").value|
 function addToCart(id){cart[id]=(cart[id]||0)+1;save();updateCount();alert("सामान कार्ट में जुड़ गया।")}
 function updateCount(){document.getElementById("cartCount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
 function cartTotal(){return Object.entries(cart).reduce((s,[id,n])=>s+(products.find(p=>p.id==id)?.price||0)*n,0)}
-function renderCart(){let entries=Object.entries(cart).filter(([id,n])=>n>0&&products.some(p=>p.id==id));let box=document.getElementById("cartItems");box.innerHTML=entries.length?entries.map(([id,n])=>{let p=products.find(x=>x.id==id);return `<div class="cartline"><div style="font-size:28px">${p.emoji||"🛍️"}</div><div class="grow"><b>${esc(p.name)}</b><div class="muted">${money(p.price)} × ${n}</div></div><button class="secondary smallbtn" onclick="changeQty(${id},-1)">−</button><b>${n}</b><button class="secondary smallbtn" onclick="changeQty(${id},1)">+</button></div>`}).join(""):`<div class="empty">आपका कार्ट खाली है।</div>`;let total=cartTotal();document.getElementById("checkoutPanel").innerHTML=entries.length?`<div class="row between"><span>सामान का कुल मूल्य</span><b>${money(total)}</b></div><div class="row between" style="margin-top:8px"><span>डिलीवरी चार्ज</span><b>अभी तय नहीं</b></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><label>आपका नाम</label><input id="cname" placeholder="पूरा नाम"><label>मोबाइल नंबर</label><input id="cphone" type="tel" placeholder="10 अंकों का नंबर" maxlength="10"><label>पूरा डिलीवरी पता</label><textarea id="caddress" rows="3" placeholder="गाँव, मोहल्ला, पोस्ट, जिला, पिन कोड"></textarea><label>भुगतान का तरीका</label><select id="cpay"><option selected>Cash on Delivery</option></select><button style="width:100%;margin-top:14px" onclick="placeOrder()">ऑर्डर करें • ${money(total)}</button><p class="muted">COD ऑर्डर Firebase में सेव होगा। भुगतान सामान मिलने पर करें।</p>`:`<div class="muted">खरीदारी शुरू करने के लिए सामान कार्ट में डालें।</div>`}
+let svShippingConfig={deliveryFee:0,freeAbove:0,deliveryEstimate:""};
+let svShippingLoaded=false;
+async function svLoadShippingConfig(){
+ try{const snap=await window.db.collection("settings").doc("shipping").get();svShippingConfig=snap.exists?{deliveryFee:Math.max(0,Number(snap.data().deliveryFee)||0),freeAbove:Math.max(0,Number(snap.data().freeAbove)||0),deliveryEstimate:String(snap.data().deliveryEstimate||"")}:{deliveryFee:0,freeAbove:0,deliveryEstimate:""};svShippingLoaded=true;return svShippingConfig;}
+ catch(error){console.error("Shipping settings load failed:",error);throw error;}
+}
+function svCalculateDelivery(subtotal){return svShippingConfig.freeAbove>0&&subtotal>=svShippingConfig.freeAbove?0:svShippingConfig.deliveryFee;}
+function renderCart(){
+ let entries=Object.entries(cart).filter(([id,n])=>n>0&&products.some(p=>p.id==id)),box=document.getElementById("cartItems");
+ box.innerHTML=entries.length?entries.map(([id,n])=>{let p=products.find(x=>x.id==id);return `<div class="cartline"><div style="font-size:28px">${p.emoji||"🛍️"}</div><div class="grow"><b>${esc(p.name)}</b><div class="muted">${money(p.price)} × ${n}</div></div><button class="secondary smallbtn" onclick="changeQty(${id},-1)">−</button><b>${n}</b><button class="secondary smallbtn" onclick="changeQty(${id},1)">+</button></div>`}).join(""):'<div class="empty">आपका कार्ट खाली है।</div>';
+ const subtotal=cartTotal(),fee=svShippingLoaded?svCalculateDelivery(subtotal):0,finalTotal=subtotal+fee;
+ document.getElementById("checkoutPanel").innerHTML=entries.length?`<div class="row between"><span>सामान का कुल मूल्य</span><b>${money(subtotal)}</b></div><div class="row between" style="margin-top:8px"><span>डिलीवरी चार्ज</span><b>${svShippingLoaded?money(fee):"लोड हो रहा है..."}</b></div>${svShippingLoaded&&fee===0&&svShippingConfig.freeAbove>0&&subtotal>=svShippingConfig.freeAbove?'<p class="muted">आपको Free Delivery मिली है।</p>':""}${svShippingLoaded&&svShippingConfig.deliveryEstimate?'<p class="muted">अनुमानित डिलीवरी: '+esc(svShippingConfig.deliveryEstimate)+'</p>':""}<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><div class="row between"><b>कुल भुगतान (COD)</b><b>${money(finalTotal)}</b></div><label>आपका नाम</label><input id="cname" placeholder="पूरा नाम"><label>मोबाइल नंबर</label><input id="cphone" type="tel" placeholder="10 अंकों का नंबर" maxlength="10"><label>पूरा डिलीवरी पता</label><textarea id="caddress" rows="3" placeholder="गाँव, मोहल्ला, पोस्ट, जिला, पिन कोड"></textarea><label>भुगतान का तरीका</label><select id="cpay"><option selected>Cash on Delivery</option></select><button style="width:100%;margin-top:14px" onclick="placeOrder()" ${svShippingLoaded?"":"disabled"}>ऑर्डर करें • ${money(finalTotal)}</button><p class="muted">COD ऑर्डर Firebase में सेव होगा। भुगतान सामान मिलने पर करें।</p>`:'<div class="muted">खरीदारी शुरू करने के लिए सामान कार्ट में डालें।</div>';
+ if(entries.length&&!svShippingLoaded)svLoadShippingConfig().then(()=>renderCart()).catch(()=>{document.getElementById("checkoutPanel").innerHTML='<div class="empty">डिलीवरी चार्ज लोड नहीं हुआ। कृपया दोबारा कोशिश करें।</div>';});
+}
 function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];save();updateCount();renderCart()}
 async function placeOrder() {
   const user = window.auth?.currentUser;
@@ -293,9 +306,12 @@ async function placeOrder() {
     return;
   }
 
-  let total = items.reduce(
-    (sum, item) => sum + item.price * item.qty, 0
-  );
+  let subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+  let shipping;
+  try { shipping = await svLoadShippingConfig(); }
+  catch (error) { alert("डिलीवरी चार्ज लोड नहीं हुआ। कृपया दोबारा कोशिश करें।"); return; }
+  const deliveryCharge = shipping.freeAbove > 0 && subtotal >= shipping.freeAbove ? 0 : shipping.deliveryFee;
+  const total = subtotal + deliveryCharge;
 
   let order = {
     id: "SV" + Date.now().toString().slice(-7),
@@ -306,8 +322,11 @@ async function placeOrder() {
     address,
     payment: document.getElementById("cpay").value,
     items,
+    subtotal,
+    deliveryCharge,
+    deliveryEstimate: shipping.deliveryEstimate || "",
     total,
-    commission: Math.round(total * 0.05 * 100) / 100,
+    commission: Math.round(subtotal * 0.05 * 100) / 100,
     status: "नया ऑर्डर",
     date: new Date().toLocaleString("hi-IN")
   };
