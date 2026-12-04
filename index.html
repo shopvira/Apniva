@@ -83,30 +83,25 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <main>
 <section class="hero"><div><h1>हर दिन की खरीदारी,<br>अब एक ही जगह!</h1><p>किराना • घर का सामान • फैशन • इलेक्ट्रॉनिक्स</p><p style="margin-top:14px"><span class="pill">आसान खरीदारी</span></p></div><div class="emoji">🛍️</div></section>
 <div id="loginBar" style="text-align:right;margin:10px 0">
-  <button onclick="showTab('auth')">Login / Register</button>
+  <button id="loginRegisterBtn" onclick="setAuthMode('login');showTab('auth')">Login / Register</button>
   <span id="userInfo"></span>
-  <button id="logoutBtn" class="secondary hide" onclick="logoutUser()">Logout</button>
 </div>
 
 <section id="auth" class="hide">
   <div class="panel">
-    <h2>ShopVira Login / Registration</h2>
-
-    <label>पूरा नाम (नए ग्राहक के लिए)</label>
-    <input id="authName" type="text" placeholder="अपना पूरा नाम">
-
-    <label>मोबाइल नंबर (नए ग्राहक के लिए)</label>
-    <input id="authPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
-
-    <label>ईमेल</label>
-    <input id="authEmail" type="email" placeholder="अपना ईमेल लिखें">
-
-    <label>पासवर्ड</label>
-    <input id="authPassword" type="password" placeholder="कम से कम 6 अक्षर">
-
-    <button onclick="registerUser()">नया ग्राहक अकाउंट बनाएँ</button>
-    <button class="secondary" onclick="loginUser()">Login करें</button>
-
+    <h2 id="authTitle">ShopVira में Login करें</h2>
+    <div class="row" style="gap:8px;margin:12px 0">
+      <button id="authLoginTab" class="secondary" onclick="setAuthMode('login')">Login</button>
+      <button id="authRegisterTab" class="secondary" onclick="setAuthMode('register')">नया Register</button>
+    </div>
+    <div id="authRegisterFields" class="hide">
+      <label>पूरा नाम</label><input id="authName" type="text" placeholder="अपना पूरा नाम">
+      <label>मोबाइल नंबर</label><input id="authPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+    </div>
+    <label>ईमेल</label><input id="authEmail" type="email" placeholder="अपना ईमेल लिखें">
+    <label>पासवर्ड</label><input id="authPassword" type="password" placeholder="कम से कम 6 अक्षर">
+    <button id="authSubmitBtn" onclick="loginUser()">Login करें</button>
+    <p id="authSwitchHint" class="muted">पहली बार ShopVira पर आए हैं? नया अकाउंट बनाने के लिए Register चुनें।</p>
     <p id="authMessage" class="muted"></p>
   </div>
 </section><div class="nav">
@@ -120,7 +115,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <div class="sv-mobile-store">
   <div class="sv-mobile-top">
     <div class="sv-mobile-logo">ShopVira <small>EVERYDAY SHOPPING</small></div>
-    <button class="sv-location" onclick="showTab('auth')">⌂ <span>डिलीवरी पता चुनें</span>⌄</button>
+    <button class="sv-location" onclick="openAuthOrAccount()">⌂ <span>डिलीवरी पता चुनें</span>⌄</button>
     <div class="sv-shortcuts" id="svMobileShortcuts" aria-label="ShopVira categories"></div>
     <div class="sv-mobile-search"><span>⌕</span><input id="svMobileSearch" placeholder="सामान खोजें..." oninput="document.getElementById('search').value=this.value;renderProducts()"><button onclick="showTab('home')">▦</button></div>
   </div>
@@ -138,7 +133,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <div class="panel" id="checkoutPanel"></div><div class="sectionhead"><h2>मेरे Orders और Returns</h2></div><div class="panel" id="customerOrders"></div>
 </section>
 <section id="account" class="hide">
- <div class="sectionhead"><h2>मेरा अकाउंट</h2><button class="secondary smallbtn" onclick="logoutUser()">Logout</button></div>
+ <div class="sectionhead"><h2>मेरा अकाउंट</h2><div class="row"><button id="accountLoginBtn" class="secondary smallbtn" onclick="setAuthMode('login');showTab('auth')">Login / Register</button><button id="accountLogoutBtn" class="secondary smallbtn hide" onclick="logoutUser()">Logout</button></div></div>
  <div class="panel" id="customerProfile"><div class="muted">प्रोफाइल लोड हो रही है...</div></div>
  <div class="panel" id="customerAddresses"><div class="muted">पते लोड हो रहे हैं...</div></div>
  <div class="sectionhead"><h2>मेरे ऑर्डर और ट्रैकिंग</h2></div><div class="panel" id="customerAccountOrders"><div class="muted">ऑर्डर लोड हो रहे हैं...</div></div>
@@ -230,6 +225,7 @@ const cats=["सभी","किराना","फल और सब्जिय�
 function save(){localStorage.setItem("sv_products",JSON.stringify(products));localStorage.setItem("sv_cart",JSON.stringify(cart));localStorage.setItem("sv_orders",JSON.stringify(orders));}
 function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
 function showTab(t){
+if(t==="auth" && window.auth?.currentUser){t="account";}
 ["home","cart","seller","admin","auth","wishlist","account"].forEach(x=>{
 let el=document.getElementById(x);
 if(el) el.classList.toggle("hide",x!==t);
@@ -660,7 +656,19 @@ window.db.collection("products").onSnapshot(snapshot=>{
   products=snapshot.docs.map(doc=>({...doc.data(),id:Number(doc.id)}));
   save();renderCats();renderProducts();renderSeller();
 },error=>console.warn("Shared product sync unavailable:",error.message));
-  function registerUser(){
+  function setAuthMode(mode){
+  const registering=mode==="register";
+  document.getElementById("authTitle").textContent=registering?"नया ShopVira अकाउंट बनाएँ":"ShopVira में Login करें";
+  document.getElementById("authRegisterFields").classList.toggle("hide",!registering);
+  document.getElementById("authSubmitBtn").textContent=registering?"Register करें":"Login करें";
+  document.getElementById("authSubmitBtn").onclick=registering?registerUser:loginUser;
+  document.getElementById("authSwitchHint").textContent=registering?"पहले से अकाउंट है? Login करें।":"पहली बार ShopVira पर आए हैं? नया अकाउंट बनाने के लिए Register चुनें।";
+  document.getElementById("authLoginTab").classList.toggle("active",!registering);
+  document.getElementById("authRegisterTab").classList.toggle("active",registering);
+  document.getElementById("authMessage").textContent="";
+ }
+ function openAuthOrAccount(){showTab(window.auth?.currentUser?"account":"auth");}
+ function registerUser(){
   let name=document.getElementById("authName").value.trim();
   let phone=document.getElementById("authPhone").value.trim();
   let email=document.getElementById("authEmail").value.trim();
@@ -680,9 +688,13 @@ window.db.collection("products").onSnapshot(snapshot=>{
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
     document.getElementById("authMessage").textContent="अकाउंट बन गया! ShopVira में आपका स्वागत है।";
+     showTab("home");
   })
   .catch(error=>{
-    document.getElementById("authMessage").textContent=error.message;
+    if(error.code==="auth/email-already-in-use"){
+      document.getElementById("authMessage").textContent="यह ईमेल पहले से registered है। कृपया Login करें।";
+      setAuthMode("login");
+    }else document.getElementById("authMessage").textContent=error.message;
   });
 }
 
@@ -713,14 +725,20 @@ function logoutUser(){
 
 window.auth.onAuthStateChanged(async (user)=>{
   let info=document.getElementById("userInfo");
-  let logout=document.getElementById("logoutBtn");
+  const loginBtn=document.getElementById("loginRegisterBtn");
+  const accountLogin=document.getElementById("accountLoginBtn");
+  const accountLogout=document.getElementById("accountLogoutBtn");
   if(user){
     let doc=await window.db.collection("users").doc(user.uid).get();
-    let role=doc.exists ? doc.data().role : "customer";
-    info.textContent="नमस्ते, "+user.email+" ("+role+")";
-    logout.classList.remove("hide");
+    info.textContent="नमस्ते, "+(doc.exists&&doc.data().name?doc.data().name:user.email);
+    loginBtn?.classList.add("hide");
+    accountLogin?.classList.add("hide");
+    accountLogout?.classList.remove("hide");
   }else{
-    info.textContent="";logout.classList.add("hide");
+    info.textContent="";
+    loginBtn?.classList.remove("hide");
+    accountLogin?.classList.remove("hide");
+    accountLogout?.classList.add("hide");
   }
   if(!document.getElementById("seller").classList.contains("hide"))renderSeller();
 });
