@@ -112,6 +112,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 </section><div class="nav">
 <button id="nav-home" class="active" onclick="showTab('home')">🏠 ग्राहक</button>
 <button id="nav-cart" onclick="showTab('cart')">🛒 कार्ट</button>
+<button id="nav-account" onclick="showTab('account')">♙ मेरा अकाउंट</button>
 <button id="nav-seller" onclick="showTab('seller')">🏪 Seller Panel</button>
 <button id="nav-admin" onclick="showTab('admin')">⚙️ Admin</button>
 </div>
@@ -135,6 +136,13 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #dedbe9;border-ra
 <div class="sectionhead"><h2>आपका कार्ट</h2><span class="muted">ऑर्डर की समीक्षा करें</span></div>
 <div class="panel" id="cartItems"></div>
 <div class="panel" id="checkoutPanel"></div><div class="sectionhead"><h2>मेरे Orders और Returns</h2></div><div class="panel" id="customerOrders"></div>
+</section>
+<section id="account" class="hide">
+ <div class="sectionhead"><h2>मेरा अकाउंट</h2><button class="secondary smallbtn" onclick="logoutUser()">Logout</button></div>
+ <div class="panel" id="customerProfile"><div class="muted">प्रोफाइल लोड हो रही है...</div></div>
+ <div class="panel" id="customerAddresses"><div class="muted">पते लोड हो रहे हैं...</div></div>
+ <div class="sectionhead"><h2>मेरे ऑर्डर और ट्रैकिंग</h2></div><div class="panel" id="customerAccountOrders"><div class="muted">ऑर्डर लोड हो रहे हैं...</div></div>
+ <div class="sectionhead"><h2>सहायता / शिकायत</h2></div><div class="panel"><label>विषय</label><select id="svSupportTopic"><option>Order से जुड़ी समस्या</option><option>डिलीवरी में देरी</option><option>Return / Refund</option><option>Payment समस्या</option><option>Account सहायता</option><option>अन्य</option></select><label>अपनी समस्या लिखें</label><textarea id="svSupportMessage" rows="3" placeholder="अपनी समस्या विस्तार से लिखें"></textarea><button onclick="svSendSupport()">सहायता अनुरोध भेजें</button><p class="muted" id="svSupportStatus"></p><div id="svMySupport"></div></div>
 </section>
 <section id="wishlist" class="hide"><div class="sectionhead"><h2>♡ मेरी Wishlist</h2><button class="secondary smallbtn" onclick="showTab(\'home\')">खरीदारी जारी रखें</button></div><div class="panel" id="customerWishlist"><div class="empty">Wishlist लोड हो रही है...</div></div></section>
 <section id="seller" class="hide">
@@ -222,7 +230,7 @@ const cats=["सभी","किराना","फल और सब्जिय�
 function save(){localStorage.setItem("sv_products",JSON.stringify(products));localStorage.setItem("sv_cart",JSON.stringify(cart));localStorage.setItem("sv_orders",JSON.stringify(orders));}
 function money(n){return "₹"+Number(n).toLocaleString("en-IN")}
 function showTab(t){
-["home","cart","seller","admin","auth","wishlist"].forEach(x=>{
+["home","cart","seller","admin","auth","wishlist","account"].forEach(x=>{
 let el=document.getElementById(x);
 if(el) el.classList.toggle("hide",x!==t);
 let nav=document.getElementById("nav-"+x);
@@ -724,7 +732,7 @@ window.auth.onAuthStateChanged(async (user)=>{
  <button class="active" onclick="showTab('home');svSetBottom(this)"><span>⌂</span>Home</button>
  <button onclick="showTab('home');svSetBottom(this)"><span>▷</span>Explore</button>
  <button onclick="showTab('home');document.getElementById('categories').scrollIntoView({behavior:'smooth'});svSetBottom(this)"><span>▦</span>Categories</button>
- <button onclick="showTab('auth');svSetBottom(this)"><span>♙</span>Account</button>
+ <button onclick="showTab('account');svSetBottom(this)"><span>♙</span>Account</button>
  <button onclick="showTab('cart');svSetBottom(this)"><span>🛒</span>Cart <small id="svBottomCart">0</small></button>
 </nav>
 <script>
