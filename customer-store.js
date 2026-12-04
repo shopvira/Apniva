@@ -190,4 +190,17 @@
  const svAccountRenderWithSettings=window.svRenderAccount;
  window.svRenderAccount=async function(){await svAccountRenderWithSettings();const root=document.getElementById("account");if(!root||root.querySelector(".sv-recent-viewed"))return;let list=[];try{list=JSON.parse(localStorage.getItem("svRecentlyViewed")||"[]");}catch(e){}const box=document.createElement("div");box.className="sv-recent-viewed";box.innerHTML='<div class="sv-account-heading">Recently Viewed Products</div><div style="display:flex;gap:10px;overflow:auto;padding:4px 0 12px">'+(list.map(x=>'<div style="min-width:112px;background:white;border:1px solid #ebe9f1;border-radius:13px;padding:12px;text-align:center"><div style="font-size:30px">'+escText(x.emoji)+'</div><div style="font-size:12px">'+escText(x.name)+'</div></div>').join("")||'<div class="muted">आपके देखे गए Products यहाँ दिखेंगे।</div>')+'</div>';root.querySelector(".sv-account-offer")?.before(box);};
 
+
+ // After sign-in, customers land directly on their account dashboard; admins keep their admin destination.
+ window.loginUser=async function(){
+  const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;
+  try{
+   await window.auth.signInWithEmailAndPassword(email,password);
+   const user=window.auth.currentUser,profile=await window.db.collection("users").doc(user.uid).get();
+   document.getElementById("authMessage").textContent="Login सफल हुआ!";
+   if(profile.exists&&profile.data().role==="admin"){showTab("admin");await renderAdmin();}
+   else{showTab("account");if(window.svRenderAccount)await window.svRenderAccount();}
+  }catch(error){document.getElementById("authMessage").textContent=error.message;}
+ };
+
 })();
