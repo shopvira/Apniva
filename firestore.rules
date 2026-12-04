@@ -88,6 +88,16 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
       allow update, delete: if isAdmin();
     }
+    // Customers may submit and read their own cancellation requests; only admins decide.
+    match /cancellations/{requestId} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'requested'
+        && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderDocId))
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderDocId)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderDocId)).data.status in ['नया ऑर्डर', 'स्वीकार किया'];
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
     match /payments/{paymentId} {
       allow read: if isAdmin() || (signedIn() && resource.data.sellerUid == request.auth.uid);
       allow create, update, delete: if isAdmin();
