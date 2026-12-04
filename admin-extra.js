@@ -45,6 +45,18 @@ async function returnsView(box){
  const docs=q.docs.map(d=>({...d.data(),_docId:d.id}));
  box.innerHTML="<div class='admin-card'><h3>Return / Refund Requests ("+docs.length+")</h3>"+(docs.map(r=>"<div class='orderline'><div class='grow'><b>Order: "+e(r.orderId)+"</b><div class='muted'>"+e(r.reason)+" · "+money(r.amount)+"</div><div class='muted'>Customer: "+e(r.uid)+" · Status: "+e(r.status||"requested")+"</div></div><div><button class='smallbtn' onclick=\"adminReturnDecision('"+r._docId+"','approved')\">Approve</button><button class='smallbtn secondary' onclick=\"adminReturnDecision('"+r._docId+"','rejected')\">Reject</button></div></div>").join("")||"<div class='empty'>अभी कोई Return request नहीं है।</div>")+"</div>";
 }
+window.adminReturnDecision=async function(id,status){
+ if(!await admin())return alert("Admin only");
+ if(!["approved","rejected"].includes(status))return;
+ try{
+  const ref=db.collection("returns").doc(id),snap=await ref.get();if(!snap.exists)return alert("Return request नहीं मिली।");
+  const request=snap.data();if(request.status!=="requested")return alert("इस Return request पर पहले ही निर्णय हो चुका है।");
+  const batch=db.batch();batch.update(ref,{status,reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),reviewedBy:auth.currentUser.uid});
+  const orderId=request.orderDocId||request.orderId;
+  if(orderId){const orderRef=db.collection("orders").doc(orderId),orderSnap=await orderRef.get();if(orderSnap.exists&&orderSnap.data().uid===request.uid)batch.update(orderRef,{returnStatus:status,statusUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+  await batch.commit();alert(status==="approved"?"Return request मंजूर कर दी गई।":"Return request अस्वीकार कर दी गई।");adminView("returns");
+ }catch(err){alert("Return निर्णय सेव नहीं हुआ: "+err.message);}
+};
 async function paymentsView(box){
  const q=await db.collection("payments").orderBy("createdAt","desc").get().catch(()=>db.collection("payments").get());
  const docs=q.docs.map(d=>({...d.data(),_docId:d.id}));
