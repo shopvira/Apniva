@@ -85,7 +85,13 @@ service cloud.firestore {
     // Returns and financial records are restricted to admins.
     match /returns/{returnId} {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'requested'
+        && request.resource.data.orderDocId is string
+        && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderDocId))
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderDocId)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderDocId)).data.status == 'पूरा हुआ';
       allow update, delete: if isAdmin();
     }
     // Customers may submit and read their own cancellation requests; only admins decide.
