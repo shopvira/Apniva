@@ -94,7 +94,17 @@ service cloud.firestore {
     }
 
 
-    // Customers can manage only their own saved addresses.\n    match /users/{userId}/addresses/{addressId} {\n      allow read, write: if signedIn() && request.auth.uid == userId;\n    }\n\n    // Customer support requests are private to the customer and admins.\n    match /supportTickets/{ticketId} {\n      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;\n      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);\n      allow update, delete: if isAdmin();\n    }\n\n    // A customer can manage only their own saved wishlist items.
+    // Customers can manage only their own saved addresses.
+    match /users/{userId}/addresses/{addressId} {
+      allow read, write: if signedIn() && request.auth.uid == userId;
+    }
+
+    // Customer support requests are private to the customer and admins.
+    match /supportTickets/{ticketId} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }\n\n    // A customer can manage only their own saved wishlist items.
     match /users/{userId}/wishlist/{productId} {
       allow read, write: if signedIn() && request.auth.uid == userId;
     }
