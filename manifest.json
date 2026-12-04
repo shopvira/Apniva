@@ -1,6 +1,6 @@
 {
-  "name": "ShopVira — Online Shopping",
-  "short_name": "ShopVira",
+  "name": "Apniva — Online Shopping",
+  "short_name": "Apniva",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,7 +11,7 @@
   "orientation": "portrait",
   "background_color": "#f6f5fb",
   "theme_color": "#5b35d5",
-  "description": "ShopVira par rozmarra ki shopping karein.",
+  "description": "Apniva par rozmarra ki shopping karein.",
   "categories": [
     "shopping"
   ],
