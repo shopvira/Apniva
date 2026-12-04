@@ -66,7 +66,7 @@
   try{
    const q=await db.collection("orders").where("uid","==",user.uid).get();
    const docs=q.docs.map(d=>({...d.data(),_docId:d.id})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-   box.innerHTML=docs.map(o=>'<div class="orderline"><div class="grow"><b>'+escText(o.id||o._docId)+'</b><div class="muted">'+escText(o.date||"")+' · '+escText(o.status||"नया ऑर्डर")+'</div><div class="muted">'+(o.items||[]).map(i=>escText(i.name)+' × '+i.qty).join(", ")+'</div><b>'+money(o.total||0)+'</b><div class="muted">Return: '+escText(o.returnStatus||"नहीं")+'</div></div>'+(["पूरा हुआ","डिलीवरी में","पैक किया","स्वीकार किया","नया ऑर्डर"].includes(o.status)&&!["requested","approved"].includes(o.returnStatus)?'<button class="smallbtn" onclick="customerRequestReturn(\''+o._docId+'\')">Return माँगें</button>':"")+'</div>').join("")||'<div class="empty">अभी कोई Order नहीं है।</div>';
+   box.innerHTML=docs.map(o=>'<div class="orderline"><div class="grow"><b>'+escText(o.id||o._docId)+'</b><div class="muted">'+escText(o.date||"")+' · '+escText(o.status||"नया ऑर्डर")+'</div><div class="muted">'+(o.items||[]).map(i=>escText(i.name)+' × '+i.qty).join(", ")+'</div><b>'+money(o.total||0)+'</b><div class="muted">Return: '+escText(returnByOrder[o._docId]?.status||o.returnStatus||"नहीं")+'</div></div>'+(["पूरा हुआ","डिलीवरी में","पैक किया","स्वीकार किया","नया ऑर्डर"].includes(o.status)&&!["requested","approved"].includes(o.returnStatus)?'<button class="smallbtn" onclick="customerRequestReturn(\''+o._docId+'\')">Return माँगें</button>':"")+'</div>').join("")||'<div class="empty">अभी कोई Order नहीं है।</div>';
   }catch(e){box.innerHTML='<div class="empty">Orders लोड नहीं हुए: '+escText(e.message)+'</div>';}
  }
  window.renderCustomerOrders=renderCustomerOrders;
@@ -83,13 +83,16 @@
   }catch(e){alert("अनुरोध भेजा नहीं गया: "+e.message);}
  };
  window.customerRequestReturn=async function(id){
-  const user=auth.currentUser;if(!user)return alert("पहले Login करें।");
+  const user=window.auth?.currentUser;if(!user)return alert("पहले Login करें।");
   const reason=prompt("Return का कारण लिखें:");if(!reason||!reason.trim())return;
-  const ref=db.collection("orders").doc(id),snap=await ref.get();if(!snap.exists||snap.data().uid!==user.uid)return alert("Order नहीं मिला।");
-  if(snap.data().returnStatus==="requested"||snap.data().returnStatus==="approved")return alert("इस Order पर Return पहले से दर्ज है।");
-  await db.collection("returns").add({orderId:id,uid:user.uid,reason:reason.trim(),amount:Number(snap.data().total||0),status:"requested",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  await ref.update({returnStatus:"requested"});
-  alert("Return request Admin को भेज दी गई।");renderCustomerOrders();
+  try{
+   const ref=db.collection("orders").doc(id),snap=await ref.get();if(!snap.exists||snap.data().uid!==user.uid)return alert("Order नहीं मिला।");
+   const order=snap.data();if(order.status!=="पूरा हुआ")return alert("Return केवल डिलीवरी पूरी होने के बाद माँग सकते हैं।");
+   const existing=await db.collection("returns").where("uid","==",user.uid).where("orderDocId","==",id).get();
+   if(!existing.empty)return alert("इस Order पर Return request पहले से मौजूद है।");
+   await db.collection("returns").add({orderDocId:id,orderId:order.id||id,uid:user.uid,reason:reason.trim(),amount:Number(order.total||0),status:"requested",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   alert("Return request Admin को भेज दी गई।");if(window.svRenderAccount)svRenderAccount();renderCustomerOrders();
+  }catch(e){alert("Return request नहीं भेजी गई: "+e.message);}
  };
  const oldShowTab=window.showTab;
  window.showTab=function(t){oldShowTab(t);if(t==="cart")renderCustomerOrders();};
@@ -145,11 +148,12 @@
    orderBox.innerHTML='<div class="muted">आपके ऑर्डर लोड हो रहे हैं...</div>';
    const oq=await db.collection("orders").where("uid","==",user.uid).get(),os=oq.docs.map(d=>({...d.data(),_docId:d.id})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
    const cancellationSnap=await db.collection("cancellations").where("uid","==",user.uid).get(),cancellationByOrder={};cancellationSnap.docs.forEach(d=>{const x=d.data();cancellationByOrder[x.orderDocId]=x;});
+   const returnSnap=await db.collection("returns").where("uid","==",user.uid).get(),returnByOrder={};returnSnap.docs.forEach(d=>{const x=d.data();returnByOrder[x.orderDocId||x.orderId]=x;});
    const reviewedSnap=await db.collection("reviews").where("uid","==",user.uid).get(),reviewedOrders=new Set(reviewedSnap.docs.map(d=>String(d.data().orderId)));
    orderBox.innerHTML=os.length?os.map(o=>{
     const status=o.status||"नया ऑर्डर",pos=svStatusSteps.indexOf(status),cancel=status==="रद्द";
     const timeline=cancel?'<span class="pill">ऑर्डर रद्द</span>':svStatusSteps.map((st,i)=>'<span style="display:inline-block;margin:3px 5px 3px 0;padding:5px 8px;border-radius:9px;background:'+(i<=pos?'#e9f7ef':'#f1eff6')+';color:'+(i<=pos?'#168653':'#888')+';font-size:11px">'+(i<=pos?'✓ ':'')+escText(st)+'</span>').join("");
-    return '<div class="orderline" style="align-items:flex-start"><div class="grow"><b>Order: '+escText(o.id||o._docId)+'</b><div class="muted">'+escText(o.date||"")+' · '+escText(o.payment||"")+'</div><div style="margin:8px 0">'+timeline+'</div><div class="muted">'+(o.items||[]).map(i=>escText(i.name)+' × '+Number(i.qty||0)).join(", ")+'</div><b>'+money(o.total||0)+'</b><div class="muted">Payment: '+escText(o.paymentStatus||"unpaid")+' · Return: '+escText(o.returnStatus||"नहीं")+'</div>'+'<div class="muted">Cancellation: '+escText(cancellationByOrder[o._docId]?.status||o.cancellationStatus||"कोई अनुरोध नहीं")+'</div>'+(o.statusUpdatedAt?.toDate?'<div class="muted">आखिरी अपडेट: '+escText(o.statusUpdatedAt.toDate().toLocaleString("hi-IN"))+'</div>':'')+((["नया ऑर्डर","स्वीकार किया"].includes(status))&&!["requested","approved"].includes(cancellationByOrder[o._docId]?.status||o.cancellationStatus)?'<button class="smallbtn secondary" onclick="customerRequestCancellation(\''+o._docId+'\')">ऑर्डर कैंसिल अनुरोध</button>':'')+(status==="पूरा हुआ"&&!reviewedOrders.has(o._docId)?'<button class="smallbtn" onclick="svReviewOrder(\''+o._docId+'\')">Review दें</button>':'')+'</div></div>';
+    return '<div class="orderline" style="align-items:flex-start"><div class="grow"><b>Order: '+escText(o.id||o._docId)+'</b><div class="muted">'+escText(o.date||"")+' · '+escText(o.payment||"")+'</div><div style="margin:8px 0">'+timeline+'</div><div class="muted">'+(o.items||[]).map(i=>escText(i.name)+' × '+Number(i.qty||0)).join(", ")+'</div><b>'+money(o.total||0)+'</b><div class="muted">Payment: '+escText(o.paymentStatus||"unpaid")+' · Return: '+escText(o.returnStatus||"नहीं")+'</div>'+'<div class="muted">Cancellation: '+escText(cancellationByOrder[o._docId]?.status||o.cancellationStatus||"कोई अनुरोध नहीं")+'</div>'+(o.statusUpdatedAt?.toDate?'<div class="muted">आखिरी अपडेट: '+escText(o.statusUpdatedAt.toDate().toLocaleString("hi-IN"))+'</div>':'')+((["नया ऑर्डर","स्वीकार किया"].includes(status))&&!["requested","approved"].includes(cancellationByOrder[o._docId]?.status||o.cancellationStatus)?'<button class="smallbtn secondary" onclick="customerRequestCancellation(\''+o._docId+'\')">ऑर्डर कैंसिल अनुरोध</button>':'')+(status==="पूरा हुआ"&&!returnByOrder[o._docId]&&!["requested","approved"].includes(o.returnStatus)?'<button class="smallbtn secondary" onclick="customerRequestReturn(\''+o._docId+'\')">Return माँगें</button>':"")+(status==="पूरा हुआ"&&!reviewedOrders.has(o._docId)?'<button class="smallbtn" onclick="svReviewOrder(\''+o._docId+'\')">Review दें</button>':'')+'</div></div>';
    }).join(""):'<div class="empty">अभी कोई ऑर्डर नहीं है।</div>';
    if(supportBox){const sq=await db.collection("supportTickets").where("uid","==",user.uid).get();supportBox.innerHTML=sq.docs.map(d=>{const t=d.data();return '<div class="orderline"><div class="grow"><b>'+escText(t.topic||"Support")+'</b><div class="muted">'+escText(t.message||"")+'</div><div class="muted">स्थिति: '+escText(t.status||"open")+'</div></div></div>';}).join("")||'<p class="muted">अभी कोई सहायता अनुरोध नहीं है।</p>';}
   }catch(e){profileBox.innerHTML='<div class="empty">अकाउंट लोड नहीं हुआ: '+escText(e.message)+'</div>';}
