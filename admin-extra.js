@@ -10,7 +10,7 @@ window.adminView=async function(v,b){
  document.getElementById("adminPageTitle").textContent=titles[v]||"Dashboard";
  home.classList.toggle("hide",v!=="overview");box.classList.toggle("hide",v==="overview");
  if(v==="overview"){renderAdmin();return;}
- if(!await admin()){box.innerHTML="<div class='admin-card empty'>Admin Login जरूरी है।</div>";return;}
+ if(!await admin()){home.classList.add("hide");box.classList.remove("hide");box.innerHTML="<div class='admin-card empty'>यह Admin क्षेत्र केवल Admin अकाउंट के लिए है। कृपया Customer Shopping जारी रखें।</div>";return;}
  if(["products","customers","sellers"].includes(v)){if(v==="products")renderAdminProducts();if(v==="customers")renderAdminCustomers();if(v==="sellers")renderAdminSellerApplications();return;}
  if(v==="orders"){await ordersView(box);return;}
  if(v==="returns"){await returnsView(box);return;}
