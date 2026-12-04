@@ -1,5 +1,5 @@
-const CACHE = "shopvira-v6";
-const FILES = ["./", "./index.html", "./manifest.json", "./admin-extra.js", "./customer-store.js", "./seller-extra.js"];
+const CACHE = "shopvira-app-v7";
+const FILES = ["./", "./index.html", "./manifest.json", "./assets/shopvira-icon.svg", "./admin-extra.js", "./customer-store.js", "./seller-extra.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -23,11 +23,8 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-
-  // Always check the deployed site first so users do not stay on an old dashboard.
   event.respondWith(
     fetch(request)
       .then(response => {
