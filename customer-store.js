@@ -19,6 +19,7 @@
   let widget=document.getElementById("svCouponBox");
   if(!widget){widget=document.createElement("div");widget.id="svCouponBox";widget.className="panel";panel.prepend(widget);}
   widget.innerHTML='<label>Coupon Code</label><div class="row"><input id="svCouponCode" placeholder="कोड डालें" value="'+escText(appliedCoupon?.code||"")+'"><button type="button" onclick="svApplyCoupon()">Apply</button><button type="button" class="secondary" onclick="svRemoveCoupon()">Remove</button></div><p class="muted">'+escText(couponMessage)+'</p><div class="row between"><span>सामान</span><b>'+money(sub)+'</b></div><div class="row between"><span>डिलीवरी</span><b>'+money(fee)+'</b></div><div class="row between"><span>Discount</span><b>− '+money(off)+'</b></div><div class="row between"><strong>कुल देय</strong><strong>'+money(total)+'</strong></div>'+(shipping.deliveryEstimate?'<small class="muted">अनुमानित डिलीवरी: '+escText(shipping.deliveryEstimate)+'</small>':"");
+  const orderBtn=panel.querySelector('button[onclick="placeOrder()"]');if(orderBtn)orderBtn.textContent="ऑर्डर करें • "+money(total);
  };
  window.svApplyCoupon=async function(){
   const code=(document.getElementById("svCouponCode")?.value||"").trim().toUpperCase();if(!code)return alert("Coupon code भरें।");
