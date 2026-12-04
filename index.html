@@ -419,9 +419,10 @@ async function renderAdmin() {
     if (!user) { box.innerHTML = '<div class="empty">Admin Login जरूरी है।</div>'; return; }
     const userDoc = await window.db.collection("users").doc(user.uid).get();
     if (!userDoc.exists || userDoc.data().role !== "admin") {
-      document.getElementById("adminAccess").classList.remove("hide");
-      document.getElementById("adminExtra").classList.add("hide");
-      box.innerHTML = '<div class="empty">आपके अकाउंट को Admin की अनुमति नहीं है।</div>';
+      document.getElementById("adminAccess").classList.add("hide");
+      document.getElementById("adminExtra").classList.remove("hide");
+      document.getElementById("adminExtra").innerHTML = '<div class="admin-card empty">यह Admin क्षेत्र केवल Admin अकाउंट के लिए है। Customer अकाउंट से यहाँ प्रवेश नहीं किया जा सकता।</div>';
+      box.innerHTML = '<div class="empty">यह Admin क्षेत्र केवल Admin अकाउंट के लिए है।</div>';
       document.getElementById("statProducts").textContent = "—";
       document.getElementById("statOrders").textContent = "—";
       document.getElementById("statCommission").textContent = "—";
@@ -738,9 +739,15 @@ window.auth.onAuthStateChanged(async (user)=>{
   const loginBtn=document.getElementById("loginRegisterBtn");
   const accountLogin=document.getElementById("accountLoginBtn");
   const accountLogout=document.getElementById("accountLogoutBtn");
+  const adminNav=document.getElementById("nav-admin");
+  let isAdmin=false, profile=null;
   if(user){
-    let doc=await window.db.collection("users").doc(user.uid).get();
-    info.textContent="नमस्ते, "+(doc.exists&&doc.data().name?doc.data().name:user.email);
+    try{
+      const doc=await window.db.collection("users").doc(user.uid).get();
+      profile=doc.exists?doc.data():null;
+      isAdmin=!!(profile&&profile.role==="admin");
+    }catch(error){console.warn("User role could not be checked:",error.message);}
+    info.textContent="नमस्ते, "+(profile&&profile.name?profile.name:user.email);
     loginBtn?.classList.add("hide");
     accountLogin?.classList.add("hide");
     accountLogout?.classList.remove("hide");
@@ -750,6 +757,9 @@ window.auth.onAuthStateChanged(async (user)=>{
     accountLogin?.classList.remove("hide");
     accountLogout?.classList.add("hide");
   }
+  if(adminNav)adminNav.classList.toggle("hide",!isAdmin);
+  if(!isAdmin&&!document.getElementById("admin").classList.contains("hide"))showTab("home");
+  if(isAdmin&&window.auth.currentUser&&document.getElementById("admin").classList.contains("hide")===false)renderAdmin();
   if(!document.getElementById("seller").classList.contains("hide"))renderSeller();
 });
 </script>
